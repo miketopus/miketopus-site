@@ -19,81 +19,59 @@
     setTimeout(tick, charDelay);
   }
 
-  // ── Parallax — cursor-based ──────────────────────────────────
-  function initParallax() {
-    var items = [
-      { sel: '.cs-letters', sx: 0.018, sy: 0.010 },
-    ].map(function (item) {
-      item.el = document.querySelector(item.sel);
-      return item;
-    }).filter(function (item) { return !!item.el; });
-
-    var cx = window.innerWidth  / 2;
-    var cy = window.innerHeight / 2;
-    var curX = cx, curY = cy;
-    var mouseX = cx, mouseY = cy;
-
-    window.addEventListener('resize', function () {
-      cx = window.innerWidth  / 2;
-      cy = window.innerHeight / 2;
-    });
-
-    document.addEventListener('mousemove', function (e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-
-    (function loop() {
-      curX += (mouseX - curX) * 0.06;
-      curY += (mouseY - curY) * 0.06;
-      var dx = curX - cx;
-      var dy = curY - cy;
-      items.forEach(function (item) {
-        item.el.style.translate = (dx * item.sx) + 'px ' + (dy * item.sy) + 'px';
-      });
-      requestAnimationFrame(loop);
-    }());
-  }
-
-  // ── Glitch on mike-splash ──────────────────────────────────────
-  function startGlitch() {
-    var letters = document.querySelector('.cs-letters');
-    if (!letters) return;
-    (function scheduleGlitch() {
-      setTimeout(function () {
-        letters.classList.add('is-glitching');
-        setTimeout(function () {
-          letters.classList.remove('is-glitching');
-          scheduleGlitch();
-        }, 450);
-      }, 2000 + Math.random() * 4000);
-    }());
-  }
-
   // ── Reveal sequence ────────────────────────────────────────────
   function revealSequence() {
-    var commit = document.querySelector('.cs-commit');
-    var sub    = document.querySelector('.cs-sub');
-    var images = ['.cs-letters'];
+    var commit  = document.querySelector('.cs-commit');
+    var sub     = document.querySelector('.cs-sub');
+    var content = document.querySelector('.cs-content');
 
     if (commit) typewriter(commit, commit.textContent.trim(), 38);
 
-    setTimeout(function () { if (sub) sub.classList.add('is-visible'); }, 2400);
+    setTimeout(function () { if (sub) sub.classList.add('is-visible'); }, 2000);
+    setTimeout(function () { if (content) content.classList.add('is-visible'); }, 2300);
+  }
 
-    images.forEach(function (sel, i) {
-      setTimeout(function () {
-        var el = document.querySelector(sel);
-        if (el) el.classList.add('is-visible');
-      }, 3100 + i * 180);
+  // ── Subscribe form ─────────────────────────────────────────────
+  // No email provider wired yet: validate, then go to the thank-you page.
+  function initForm() {
+    var form  = document.querySelector('.cs-field');
+    if (!form) return;
+    var input = form.querySelector('.cs-input');
+
+    // Coming back with the browser's Back button restores the page from
+    // cache: clear the sending state so the form is usable again.
+    window.addEventListener('pageshow', function () {
+      form.classList.remove('is-loading');
+      input.readOnly = false;
+      form.querySelector('.cs-send').removeAttribute('aria-label');
     });
 
-    setTimeout(startGlitch, 4200);
+    input.addEventListener('input', function () {
+      form.classList.remove('is-invalid');
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!input.checkValidity() || !input.value.trim()) {
+        form.classList.add('is-invalid');
+        input.focus();
+        return;
+      }
+      if (form.classList.contains('is-loading')) return;
+      // Fake "sending" beat so it feels like it went somewhere.
+      form.classList.add('is-loading');
+      input.readOnly = true;
+      form.querySelector('.cs-send').setAttribute('aria-label', 'Sending…');
+      setTimeout(function () {
+        window.location.href = form.getAttribute('action');
+      }, 1400);
+    });
   }
 
   // ── Init ───────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', function () {
-    initParallax();
     revealSequence();
+    initForm();
   });
 
 }());

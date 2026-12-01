@@ -1,27 +1,41 @@
-/* ─── Coming Soon Page ───────────────────────────────────────── */
+/* ─── Coming Soon / Broadcast pages ──────────────────────────── */
+/* Shared by index.html (subscribe) and typ.html (thank-you page). */
 
+/* Flow layout: content sits in the page and scrolls if it doesn't fit;
+   only the footer art and bar are fixed. Equal top/bottom clearance keeps
+   the content centered in the area above the bar (design: 1440×1025). */
 .page-coming-soon {
+  --page-x: 152px;   /* side gutter — matches the header's left edge */
+  --clear: 154px;    /* room for the header, mirrored under the content */
+  --bar-h: 96px;
   position: relative;
-  background: #090a0d;
-  overflow: hidden;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--clear) var(--page-x) calc(var(--bar-h) + var(--clear));
+  background: var(--bg-base);
+  overflow-x: hidden;
 }
 
 /* ─── Header text ──────────────────────────────────────────────── */
 .cs-header {
   position: absolute;
-  left: 152px;
+  left: var(--page-x);
+  right: var(--page-x);
   top: 90px;
   z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .cs-commit {
   font-weight: 300;
   font-size: 15px;
-  line-height: 24px;
-  letter-spacing: 0;
-  color: var(--text-accent);
-  margin: 0;
+  line-height: 14px;
+  letter-spacing: -0.3px;
+  color: var(--text-weak);
 }
 
 /* Blinking cursor during and after typing */
@@ -37,123 +51,212 @@
   50%       { opacity: 0; }
 }
 
-.cs-title {
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: 0;
-  color: var(--text-strong);
-  margin: 0;
-}
-
 .cs-bracket { color: var(--text-sub); }
 
 .cs-sub {
   font-weight: 300;
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: 0;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: -0.28px;
   color: var(--text-sub);
-  margin: 0;
 }
 
-/* ACCESS GRANTED message — appended via JS */
-.cs-access-msg {
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: 0;
-  color: #00e887;
-  margin: 0;
-}
-
-/* ─── Spacer — not needed without scroll ─────────────────────── */
-.cs-spacer { height: 0; }
-
-/* ─── Text lines hidden until sequenced ─────────────────────── */
-.cs-title,
-.cs-sub {
+/* ─── Revealed after the typewriter ───────────────────────────── */
+.cs-sub,
+.cs-content {
   opacity: 0;
   transition: opacity 0.6s cubic-bezier(0.76, 0, 0.24, 1);
 }
-.cs-title.is-visible,
-.cs-sub.is-visible { opacity: 1; }
+.cs-sub.is-visible,
+.cs-content.is-visible { opacity: 1; }
 
-/* ─── Parallax elements — hidden until text is done ─────────── */
-.cs-letters {
-  position: absolute;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.9s cubic-bezier(0.76, 0, 0.24, 1);
-  will-change: transform;
-}
-.cs-letters.is-visible { opacity: 1; }
-
-/* Sits in front of the invader, sharing its center (img ratio 4320×738 → h = 17.08vw).
-   Centered with top/margins, not transform — glitch + parallax own transform/translate. */
-.cs-letters {
-  top: calc(50% - 8.54vw);
-  left: 0;
-  width: 100%;
-  height: auto;
+/* ─── Content: twitch preview + subscribe form ────────────────── */
+/* Centered in the space left between the page's top/bottom clearance */
+.cs-content {
+  position: relative;
+  margin: auto;
   z-index: 3;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
 }
 
-/* ─── 3D Space Invader — floats behind the splash ──────────── */
-.cs-invader {
+.cs-preview {
+  width: 400px;
+  height: 279px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cs-form {
+  width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cs-form-title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: -0.64px;
+  color: var(--text-strong);
+}
+
+/* Email field with the send button sitting inside it (8px inset) */
+.cs-field {
+  position: relative;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(71, 43, 239, 0.8);
+  border-radius: var(--radius-sm);
+  background: rgba(9, 10, 13, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.15s;
+}
+.cs-field:focus-within { border-color: var(--text-accent); }
+.cs-field.is-invalid { border-color: #ff5a6e; }
+
+.cs-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 150px 0 30px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--text-strong);
+}
+.cs-input::placeholder { color: var(--text-weak); opacity: 1; }
+
+.cs-send {
   position: absolute;
-  left: 50%;
+  top: 7px;
+  right: 7px;
+  bottom: 7px;
+  padding: 0 30px;
+  border-radius: 20px;
+  background: var(--text-accent);
+  font-family: var(--font-head);
+  font-size: 24px;
+  line-height: 24px;
+  color: var(--bg-base);
+  transition: opacity 0.15s;
+}
+.cs-send:hover { opacity: 0.9; animation: btn-press 0.35s ease forwards; }
+
+/* Sending state: label hides, a spinner takes its place (width stays put) */
+.cs-send::after {
+  content: '';
+  position: absolute;
   top: 50%;
-  width: min(840px, 150vw);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  pointer-events: none;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid var(--bg-base);
+  border-top-color: transparent;
+  border-radius: 50%;
   opacity: 0;
-  mix-blend-mode: plus-lighter;
-  animation: cs-invader-in 0.9s cubic-bezier(0.76, 0, 0.24, 1) 3.1s forwards;
+}
+.cs-field.is-loading .cs-send { color: transparent; cursor: progress; animation: none; opacity: 1; }
+.cs-field.is-loading .cs-send::after { opacity: 1; animation: cs-spin 0.7s linear infinite; }
+.cs-field.is-loading { border-color: var(--text-accent); }
+.cs-field.is-loading .cs-input { opacity: 0.6; }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+
+/* Wallpaper perk */
+.cs-perk {
+  display: flex;
+  gap: 16px;
+  align-items: center;
 }
 
-@keyframes cs-invader-in {
-  to { opacity: 0.8; }
+.cs-artboards {
+  position: relative;
+  width: 84px;
+  height: 64px;
+  flex-shrink: 0;
+}
+/* Three slots: back → mid → front. One CSS loop per card, offset by a third
+   of the cycle: the front card drops below the stack, rises back up behind it,
+   then moves up slot by slot. No clipping mask: z-index only flips while the
+   card sits clear of the others (or keeps the same order), so nothing pops. */
+.cs-artboards img {
+  --front: translate(25.32px, 26.25px) rotate(-7.62deg) scale(0.921);
+  --mid:   translate(1.68px, 17.59px)  rotate(8.1deg)   scale(0.966);
+  --back:  translate(26.05px, 2.26px)  rotate(-2.69deg) scale(1);
+  --off:   translate(38px, 72px)       rotate(9deg)     scale(0.95);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54.293px;
+  height: 35.847px;
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  animation: cs-shuffle 5.4s infinite;
+}
+.cs-artboards .is-front { transform: var(--front); z-index: 3; animation-delay: -4.32s; } /* 80% */
+.cs-artboards .is-mid   { transform: var(--mid);   z-index: 2; animation-delay: -2.52s; } /* 46.67% */
+.cs-artboards .is-back  { transform: var(--back);  z-index: 1; animation-delay: -0.81s; } /* 15% */
+
+@keyframes cs-shuffle {
+  0%      { transform: var(--front); z-index: 4; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  6%      { transform: var(--off);   z-index: 4; }
+  6.01%   { transform: var(--off);   z-index: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  14%     { transform: var(--back);  z-index: 1; }
+  33.33%  { transform: var(--back);  z-index: 1; }
+  33.34%  { transform: var(--back);  z-index: 2; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  41.33%  { transform: var(--mid);   z-index: 2; }
+  66.66%  { transform: var(--mid);   z-index: 2; }
+  66.67%  { transform: var(--mid);   z-index: 3; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  74.67%  { transform: var(--front); z-index: 3; }
+  99.99%  { transform: var(--front); z-index: 3; }
+  100%    { transform: var(--front); z-index: 4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-artboards img { animation: none; }
 }
 
-/* ── Glitch animation ──────────────────────────────────────────── */
-@keyframes cs-glitch {
-  0%    { transform: none; filter: none; }
-  4.9%  { transform: none; filter: none; }
-  5%    { transform: translateX(9px);  filter: hue-rotate(90deg) saturate(2); }
-  9.9%  { transform: translateX(9px);  filter: hue-rotate(90deg) saturate(2); }
-  10%   { transform: none; filter: none; }
-  14.9% { transform: none; filter: none; }
-  15%   { transform: translateX(-7px); filter: brightness(1.9) hue-rotate(-60deg); }
-  19.9% { transform: translateX(-7px); filter: brightness(1.9) hue-rotate(-60deg); }
-  20%   { transform: none; filter: none; }
-  29.9% { transform: none; filter: none; }
-  30%   { transform: translateX(5px);  filter: hue-rotate(180deg) saturate(3); }
-  34.9% { transform: translateX(5px);  filter: hue-rotate(180deg) saturate(3); }
-  35%   { transform: none; filter: none; }
-  39.9% { transform: none; filter: none; }
-  40%   { transform: translateX(-4px); filter: brightness(1.4) hue-rotate(45deg); }
-  44.9% { transform: translateX(-4px); filter: brightness(1.4) hue-rotate(45deg); }
-  45%   { transform: none; filter: none; }
-  100%  { transform: none; filter: none; }
+.cs-perk-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 14px;
+}
+.cs-perk-title {
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.32px;
+  color: var(--text-strong);
+}
+.cs-perk-sub {
+  font-weight: 300;
+  font-size: 14px;
+  letter-spacing: -0.28px;
+  color: var(--text-accent);
 }
 
-.cs-letters.is-glitching {
-  animation: cs-glitch 0.45s linear;
-}
-
-/* ─── Footer overrides ─────────────────────────────────────────── */
+/* ─── Footer ───────────────────────────────────────────────────── */
 /* Footer art ends exactly where the bar starts (bar = 96px) */
 .page-coming-soon .footer-space {
   position: fixed;
-  bottom: 96px;
+  bottom: var(--bar-h);
   left: 0;
   right: 0;
   height: 585px;
   z-index: 1;
-  background-image: url('../assets/coming-soon/footer-space.png');
   background-position: center bottom;
 }
 
@@ -163,27 +266,292 @@
   left: 0;
   right: 0;
   z-index: 5;
+  padding: 0 40px 0 0;
   background: #0a0b0f;
 }
 
+/* Icons sit on a solid black block flush to the left edge */
+.page-coming-soon .bar-footer .header-social {
+  align-self: stretch;
+  gap: 28px;
+  padding: 0 56px 0 40px;
+  background: #000;
+}
+
+/* Spans inherit the 16px text — styles.css sets .bar-footer span to 18px */
+.page-coming-soon .bar-footer span { font-size: inherit; line-height: inherit; }
 .bar-footer .cs-date { color: var(--text-link); }
 
 /* Social icons — 24px with btn-press bounce on hover */
+.page-coming-soon .bar-footer .social-icon { opacity: 1; }
 .page-coming-soon .bar-footer .social-icon img {
   width: 24px;
   height: 24px;
 }
 .page-coming-soon .bar-footer .social-icon:hover {
-  opacity: 1;
   animation: btn-press 0.35s ease forwards;
 }
 
-/* Broadcasting text — replaces access button in footer */
 .cs-broadcast {
   font-weight: 400;
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: 0;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: -0.32px;
   color: var(--text-strong);
-  margin: 0;
+}
+
+/* ═══ Thank-you page (typ.html) ════════════════════════════════ */
+.page-typ .footer-space {
+  background-image: none;
+  background: linear-gradient(180deg, #090a0d 0%, #141133 100%);
+}
+
+.page-typ { --clear: 80px; }
+
+.typ-logo {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  margin-bottom: clamp(40px, 15.5vh, 158px);
+}
+.typ-logo img { width: 64px; height: 64px; }
+
+.typ-content {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  text-align: center;
+}
+
+/* Pixel invader — 11×8 tiles of 16px on a 19px pitch */
+.typ-invader {
+  display: grid;
+  grid-template-columns: repeat(11, 16px);
+  grid-auto-rows: 16px;
+  gap: 3px;
+  filter: drop-shadow(0 2px 24px rgba(107, 74, 255, 0.55));
+}
+/* Walk cycle: on frames 2 and 4 the body bobs down 4px, tentacles 2px */
+.typ-invader .typ-body,
+.typ-invader .typ-tentacle { transition: none; }
+.typ-invader.is-down .typ-body     { transform: translateY(4px); }
+.typ-invader.is-down .typ-tentacle { transform: translateY(2px); }
+.typ-tile {
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--text-accent) 0%, #3737ee 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+.typ-tile.is-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6420ff 100%); }
+
+/* Eye = two white slots + a dark pupil that slides between them */
+.typ-eye {
+  grid-column: span 2;
+  position: relative;
+  display: flex;
+  gap: 3px;
+}
+.typ-eye::before,
+.typ-eye::after {
+  content: '';
+  width: 16px;
+  border-radius: 3px;
+  background: #fff;
+}
+.typ-pupil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2b2850 0%, #0b0b13 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  transform: translateX(19px);
+  transition: transform 0.12s steps(2, end);
+}
+.typ-invader.look-left .typ-pupil { transform: translateX(0); }
+
+.typ-status {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: -0.28px;
+  color: var(--text-accent);
+}
+
+.typ-title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: -0.64px;
+  color: var(--text-strong);
+}
+
+.typ-copy {
+  margin-top: -8px; /* 16px under the title (content gap is 24) */
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.28px;
+  color: var(--text-strong);
+}
+
+.typ-contact {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  padding-top: 40px;
+}
+.typ-contact-label {
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.28px;
+  color: var(--text-sub);
+}
+
+.typ-links {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+/* Pill buttons that hug their label (12/30 padding + 26 line → 50px tall) */
+.typ-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 30px;
+  border-radius: 52px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--text-strong);
+}
+.typ-link img { width: 24px; height: 24px; }
+.typ-link:hover { animation: btn-press 0.35s ease forwards; }
+.typ-link--unsplash {
+  background: var(--bg-base);
+  border: 1px solid rgba(71, 43, 239, 0.3);
+}
+.typ-link--dribbble { background: #ea4c89; }
+
+/* Sky: pixel stars + comets that fall now and then (behind the content) */
+.typ-sky {
+  position: fixed;
+  inset: 0 0 var(--bar-h) 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.typ-star {
+  position: absolute;
+  display: block;
+}
+.typ-star.is-twinkle { animation: typ-twinkle 4s ease-in-out infinite; }
+@keyframes typ-twinkle { 50% { opacity: 0.25; } }
+.typ-comet {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.typ-comet i {
+  position: absolute;
+  display: block;
+}
+
+/* ═══ Responsive ═══════════════════════════════════════════════ */
+
+/* Small laptops: tighten the gutter before anything has to stack */
+@media (max-width: 1280px) {
+  .page-coming-soon { --page-x: 80px; }
+}
+
+/* Tablet: stack the preview above the form in a 560px column */
+@media (max-width: 1080px) {
+  .page-coming-soon { --page-x: 40px; --clear: 160px; }
+  .page-typ { --clear: 64px; }
+  .cs-content {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 560px;
+  }
+  .cs-preview { width: 100%; height: auto; aspect-ratio: 400 / 279; }
+  .cs-form { width: 100%; }
+  /* Shorter glow so it doesn't wash out the stacked form */
+  .page-coming-soon .footer-space { height: 360px; }
+}
+
+/* Bar gets crowded before the layout does */
+@media (max-width: 860px) {
+  .page-coming-soon .bar-footer { gap: 16px; padding-right: 24px; }
+  .page-coming-soon .bar-footer .header-social { gap: 20px; padding: 0 24px; flex-shrink: 0; }
+  .cs-broadcast { min-width: 0; font-size: 14px; line-height: 18px; text-align: right; }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .page-coming-soon { --page-x: 16px; --clear: 132px; padding-bottom: calc(var(--bar-h) + 32px); }
+  .page-typ { --clear: 40px; }
+  .cs-header { top: 40px; }
+  .page-coming-soon .footer-space { height: 200px; }
+
+  .cs-content { margin-top: 0; }
+  .cs-form-title, .typ-title { font-size: 26px; line-height: 28px; }
+  .cs-field { height: 64px; border-radius: 20px; }
+  .cs-input { font-size: 16px; padding-left: 20px; padding-right: 110px; }
+  .cs-send { top: 6px; right: 6px; bottom: 6px; padding: 0 20px; border-radius: 15px; font-size: 20px; }
+  .cs-perk-text { line-height: 1.3; }
+
+  .typ-logo { margin-bottom: 32px; }
+  .typ-links { gap: 16px; }
+
+  .page-coming-soon .bar-footer { gap: 12px; padding-right: 16px; }
+  .page-coming-soon .bar-footer .header-social { gap: 0; padding: 0 8px; }
+  .cs-broadcast { font-size: 11px; line-height: 15px; }
+}
+
+/* ─── TYP cascade: each block rises in, one after the other ──── */
+@keyframes typ-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+.page-typ .typ-logo,
+.page-typ .typ-invader,
+.page-typ .typ-status,
+.page-typ .typ-title,
+.page-typ .typ-copy,
+.page-typ .typ-contact-label,
+.page-typ .typ-link {
+  animation: typ-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-typ .typ-logo          { animation-delay: 0.05s; }
+.page-typ .typ-invader       { animation-delay: 0.2s; }
+.page-typ .typ-status        { animation-delay: 0.35s; }
+.page-typ .typ-title         { animation-delay: 0.47s; }
+.page-typ .typ-copy          { animation-delay: 0.59s; }
+.page-typ .typ-contact-label { animation-delay: 0.75s; }
+.page-typ .typ-link:nth-child(1) { animation-delay: 0.87s; }
+.page-typ .typ-link:nth-child(2) { animation-delay: 0.97s; }
+/* hover bounce must still win once the entrance is done */
+.page-typ .typ-link:hover { animation: btn-press 0.35s ease forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-typ .typ-logo, .page-typ .typ-invader, .page-typ .typ-status, .page-typ .typ-title,
+  .page-typ .typ-copy, .page-typ .typ-contact-label, .page-typ .typ-link { animation: none; }
+  .cs-field.is-loading .cs-send::after { animation: none; }
 }

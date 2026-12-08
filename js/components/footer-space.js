@@ -178,6 +178,23 @@
     };
     const jump = () => { el.classList.remove('is-jump'); void el.offsetWidth; el.classList.add('is-jump'); };
     el.addEventListener('click', jump);
+
+    // Atajo secreto: 3 toques seguidos (en menos de 1.2 s) al invader llevan a
+    // la página de data-secret-href (en el coming soon: el sitio normal)
+    const secret = footer.dataset.secretHref;
+    if (secret) {
+      let taps = [];
+      el.addEventListener('click', () => {
+        const now = performance.now();
+        taps = taps.filter(t => now - t < 1200);
+        taps.push(now);
+        if (taps.length >= 3) {
+          taps = [];
+          setFace(1);                                   // cara feliz antes de irse
+          setTimeout(() => { location.href = secret; }, 350);
+        }
+      });
+    }
     el.addEventListener('animationend', () => el.classList.remove('is-jump'));
 
     addEventListener('keydown', e => {

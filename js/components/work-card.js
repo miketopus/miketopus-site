@@ -2,18 +2,23 @@
   const ARROW_LG = `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="white" fill-opacity="0.12"/><path d="M28 40H52M44 32L52 40L44 48" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const ARROW_SM = `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="28" cy="28" r="28" fill="white" fill-opacity="0.12"/><path d="M18 28H38M31 21L38 28L31 35" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+  // Titles can come from Dribbble (js/dribbble-shots.js): escape before injecting
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   class WorkCard extends HTMLElement {
     static get observedAttributes() {
-      return ['src', 'title', 'category', 'href', 'variant', 'featured'];
+      return ['src', 'title', 'category', 'href', 'variant', 'featured', 'external'];
     }
     connectedCallback()                   { this._render(); }
-    attributeChangedCallback(n, old, val) { if (old !== null) this._render(); }
+    attributeChangedCallback(n, old, val) { if (this.isConnected && old !== val) this._render(); }
 
     _render() {
-      const src      = this.getAttribute('src')      || '';
-      const title    = this.getAttribute('title')    || 'Name project';
-      const category = this.getAttribute('category') || '';
-      const href     = this.getAttribute('href')     || '#';
+      const src      = esc(this.getAttribute('src')      || '');
+      const title    = esc(this.getAttribute('title')    || 'Name project');
+      const category = esc(this.getAttribute('category') || '');
+      const href     = esc(this.getAttribute('href')     || '#');
+      // external (Dribbble shots): open in a new tab
+      const ext      = this.hasAttribute('external') ? ' target="_blank" rel="noopener noreferrer"' : '';
       const variant  = this.getAttribute('variant')  || 'small';
       const featured = this.hasAttribute('featured');
 
@@ -29,7 +34,7 @@
                 <p>${category}</p>
               </div>
             </div>
-            <a href="${href}" class="hover-btn" aria-label="View ${title}">${ARROW_LG}</a>
+            <a href="${href}"${ext} class="hover-btn" aria-label="View ${title}">${ARROW_LG}</a>
           </article>`;
 
       } else if (variant === 'grid') {
@@ -40,7 +45,7 @@
               <h3>${title}</h3>
               <p>${category}</p>
             </div>
-            <a href="${href}" class="hover-btn" aria-label="View ${title}">${ARROW_SM}</a>
+            <a href="${href}"${ext} class="hover-btn" aria-label="View ${title}">${ARROW_SM}</a>
           </article>`;
 
       } else {
@@ -54,7 +59,7 @@
               <h3>${title}</h3>
               <p>${category}</p>
             </div>
-            <a href="${href}" class="hover-btn hover-btn--sm" aria-label="View ${title}">${ARROW_SM}</a>
+            <a href="${href}"${ext} class="hover-btn hover-btn--sm" aria-label="View ${title}">${ARROW_SM}</a>
           </article>`;
       }
     }

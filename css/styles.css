@@ -1386,6 +1386,15 @@ a.work-small-card:focus-visible {
   gap: 40px;
   margin-bottom: 40px;
 }
+/* Same size as the filter pills (.tag-pill) */
+.single-hero-top .btn-pill {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+  align-self: center;
+}
 .single-back {
   flex-shrink: 0;
   margin-top: 4px;
@@ -1540,12 +1549,7 @@ a.work-small-card:focus-visible {
     overflow-wrap: anywhere;
   }
   .single-category { font-size: 15px; line-height: 24px; }
-  .single-hero-top .btn-pill {
-    flex: 1 1 100%;
-    justify-content: center;
-    padding: 16px 24px;
-    font-size: 20px;
-  }
+  .single-hero-top .btn-pill { margin-left: 64px; } /* lines up with the title */
   .single-description { font-size: 16px; line-height: 26px; }
 
   /* Images: edge-to-edge-ish with smaller radius */

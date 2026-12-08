@@ -106,9 +106,6 @@
   100% { background-position: 150% 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mkf-vl::after, .mkf-hl::after { animation: none; display: none; }
-}
 
 /* Brillos que recorren la malla (los dibuja footer.js) */
 .mkf-sparks {
@@ -143,9 +140,6 @@
 @keyframes mkf-breathe {
   0%, 100% { opacity: 0;   transform: scaleY(1); }
   50%      { opacity: .25; transform: scaleY(1.06); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mkf-glow--boost { animation: none; opacity: 0; }
 }
 
 .mkf-shine {                      /* shine · 1239:747 */
@@ -231,7 +225,3 @@
   100% { transform: translateY(0) scaleY(1); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mkf-walker__flip, .mkf-walker__body { transition: none; }
-  .mkf-walker.is-jump .mkf-walker__body { animation: none; }
-}

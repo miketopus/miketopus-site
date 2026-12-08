@@ -104,7 +104,6 @@
   function init(el) {
     build(el);
     const footer = el.closest('.footer-space');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const SPEED = 42;          // px por segundo
     const FRAME_MS = 240;      // un paso del ciclo (igual que typ-invader.js)
@@ -125,7 +124,6 @@
     x = (lo0 + hi0) / 2;
     place();
 
-    if (reduce) return; // sin movimiento: queda quieto en el centro
 
     function tick(now) {
       if (!last) { last = now; schedulePause(now); }
@@ -205,7 +203,6 @@
      (horizontal o vertical), puede girar en los cruces y al
      llegar a su punto B se apaga recogiendo su estela.        */
   function initSparks(footer) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const grid = footer.querySelector('.mkf-grid');
     if (!grid) return;
     const cv = document.createElement('canvas');
@@ -363,7 +360,6 @@ ${cells}
 
   function initBgInvaders(footer) {
     const items = [...footer.querySelectorAll('.mkf-invader[data-x]')];
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const R = (a, b) => a + Math.random() * (b - a);
     const SIZE = 5;                       // 5×5 celdas
     // Franja vertical donde aparecen (filas 2–14 en el Figma de 585px). En
@@ -418,7 +414,6 @@ ${cells}
     layout();
     let resizeT = 0;
     addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 150); });
-    if (reduce) return;
 
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

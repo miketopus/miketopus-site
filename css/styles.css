@@ -1013,6 +1013,18 @@ a.work-small-card:focus-visible {
   line-height: 20px;
   color: rgba(255,255,255,0.55);
 }
+/* Text hidden until hover / keyboard focus, like the home cards */
+.work-card-info {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.work-small-card:hover .work-card-info,
+.work-small-card:focus-visible .work-card-info {
+  opacity: 1;
+  transform: translateY(0);
+}
+.work-small-card:focus-visible::before { opacity: 1; }
 .work-small-card .hover-btn {
   width: 56px;
   height: 56px;

@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════════
+   Footer space  (Figma: _footer-space · 1239:676)
+   Arte animado del footer, hecho 100 % en código. Lo monta
+   js/components/footer-space.js dentro de cada .footer-space.
+   Valores tomados 1:1 del archivo de Figma.
+   ═══════════════════════════════════════════════════════════ */
+
+.footer-space {
+  /* Tokens del footer */
+  --mkf-h: 585px;
+  --mkf-bg-top: #090a0d;
+  --mkf-bg-bottom: #141133;
+
+  /* Invader caminante (Figma 2438:5929) */
+  --mkf-tile: 9.45px;
+  --mkf-step: 11.22px;          /* tile + gap de 1.77px */
+  --mkf-tile-radius: 1.772px;
+  --mkf-tile-a: #ff4800;
+  --mkf-tile-b: #fd7b31;
+  --mkf-tile-alt-a: #fd7b31;
+  --mkf-tile-alt-b: #f1600d;
+  --mkf-eye: #ffffff;
+  --mkf-pupil-a: #2b2850;
+  --mkf-pupil-b: #0b0b13;
+  --mkf-tile-shine: inset 0 0.591px 1.181px 0 rgba(255, 255, 255, 0.25);
+  --mkf-walker-glow: drop-shadow(0 1.181px 14.174px rgba(107, 74, 255, 0.55));
+  /* Línea sobre la que camina: la horizontal nº 20 (y = 456px, de las brillantes). Cambia este valor para moverlo */
+  --mkf-walk-line: 456px;
+
+  overflow: clip;
+  isolation: isolate;             /* los blend modes se mezclan solo dentro del footer, como en Figma */
+  background: linear-gradient(to bottom, var(--mkf-bg-top), var(--mkf-bg-bottom));
+}
+
+/* ── Rejilla ─────────────────────────────────────────────── */
+.mkf-grid { position: absolute; inset: 0; pointer-events: none; }
+
+.mkf-vlines {
+  position: absolute;
+  top: 0; left: 0; right: -240px;
+  height: var(--mkf-h);
+  display: flex;
+  gap: 23px;                      /* 1px de línea + 23px = paso de 24px */
+  mix-blend-mode: hard-light;
+}
+.mkf-vl { flex: none; display: block; width: 1px; height: var(--mkf-h); }
+.mkf-vl--a { background: linear-gradient(to bottom, rgba(41, 25, 137, .2), rgba(71, 43, 239, .8)); }
+.mkf-vl--b { background: linear-gradient(to bottom, rgba(41, 25, 137, 0) 0%, rgba(41, 25, 137, .4) 75%, rgba(71, 43, 239, .8) 100%); }
+
+.mkf-hlines {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  mix-blend-mode: plus-lighter;
+}
+.mkf-hl { display: block; width: 100%; height: 1px; flex: none; }
+.mkf-hl--c, .mkf-hl--d, .mkf-hl--e {
+  background: linear-gradient(to right, rgba(41, 25, 137, .1) 0%, rgba(102, 77, 255, .4) 47.5%, rgba(41, 25, 137, .1) 100%);
+}
+.mkf-hl--f, .mkf-hl--g {
+  background: linear-gradient(to right, rgba(41, 25, 137, .6) 0%, #472bef 41.5%, rgba(102, 77, 255, .900855) 53%, rgba(41, 25, 137, .6) 100%);
+}
+.mkf-hl--c { opacity: .1; }
+.mkf-hl--d, .mkf-hl--f { opacity: .2; }
+.mkf-hl--e, .mkf-hl--g { opacity: .5; }
+
+/* ── Barrido de color en cada línea ──────────────────────────
+   El tono más claro de la propia paleta (#664DFF) pasa de un
+   extremo al otro. Su alfa nunca supera el máximo original de
+   cada línea, así que no brilla más que su color de Figma.
+   footer.js da a cada línea duración, retraso y sentido al azar. */
+.mkf-vl, .mkf-hl { position: relative; }
+.mkf-vl::after, .mkf-hl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  animation-duration: var(--sheen-d, 10s);
+  animation-delay: var(--sheen-delay, 0s);
+  animation-direction: var(--sheen-dir, normal);
+  animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+  animation-iteration-count: infinite;
+}
+.mkf-vl::after {
+  background-image: linear-gradient(to bottom, rgba(102, 77, 255, 0), rgba(102, 77, 255, .45) 50%, rgba(102, 77, 255, 0));
+  background-size: 100% 30%;
+  background-position: 0 -50%;
+  animation-name: mkf-sheen-y;
+}
+.mkf-hl::after {
+  background-image: linear-gradient(to right, rgba(102, 77, 255, 0), rgba(102, 77, 255, var(--sheen-a, .25)) 50%, rgba(102, 77, 255, 0));
+  background-size: 22% 100%;
+  background-position: -50% 0;
+  animation-name: mkf-sheen-x;
+}
+.mkf-hl--f, .mkf-hl--g { --sheen-a: .6; }
+
+/* el barrido ocupa ~40% del ciclo; el resto la línea descansa */
+@keyframes mkf-sheen-y {
+  0%   { background-position: 0 -50%; }
+  40%  { background-position: 0 150%; }
+  100% { background-position: 0 150%; }
+}
+@keyframes mkf-sheen-x {
+  0%   { background-position: -50% 0; }
+  40%  { background-position: 150% 0; }
+  100% { background-position: 150% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkf-vl::after, .mkf-hl::after { animation: none; display: none; }
+}
+
+/* Brillos que recorren la malla (los dibuja footer.js) */
+.mkf-sparks {
+  position: absolute;
+  top: 0; left: 0;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+}
+
+/* ── Efectos de luz ──────────────────────────────────────── */
+.mkf-effects { position: absolute; inset: 0; pointer-events: none; }
+
+.mkf-glow {                       /* Gradient+Blur · 1239:746 */
+  position: absolute;
+  left: -86px; right: -86px; bottom: -50px;
+  height: 635px;
+  filter: blur(45.031px);
+  mix-blend-mode: screen;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml;utf8,<svg viewBox='0 0 1612 635' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.8999999761581421'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(198.74 4.5315e-14 6.5144e-13 64.514 806 63.5)'><stop stop-color='rgba(0,0,0,0)' offset='0.3741'/><stop stop-color='rgba(24,9,64,0.25)' offset='0.43682'/><stop stop-color='rgba(48,18,128,0.5)' offset='0.49955'/><stop stop-color='rgba(71,26,191,0.75)' offset='0.56227'/><stop stop-color='rgba(95,35,255,1)' offset='0.625'/><stop stop-color='rgba(88,72,255,1)' offset='0.665'/><stop stop-color='rgba(80,109,254,1)' offset='0.705'/><stop stop-color='rgba(73,145,254,1)' offset='0.745'/><stop stop-color='rgba(65,182,253,1)' offset='0.785'/><stop stop-color='rgba(113,200,254,1)' offset='0.83875'/><stop stop-color='rgba(160,219,254,1)' offset='0.8925'/><stop stop-color='rgba(208,237,255,1)' offset='0.94625'/><stop stop-color='rgba(255,255,255,1)' offset='1'/></radialGradient></defs></svg>");
+}
+
+/* Respiración del resplandor: una copia del mismo degradado se suma
+   (screen) y sube/baja muy lento desde abajo. Mínimo: algo más intenso
+   que el Figma; máximo: bastante más intenso y un poco más alto. */
+.mkf-glow--boost {
+  opacity: .3;
+  transform-origin: 50% 100%;
+  will-change: opacity, transform;
+  animation: mkf-breathe 14s ease-in-out infinite;
+}
+@keyframes mkf-breathe {
+  0%, 100% { opacity: .3;  transform: scaleY(1); }
+  50%      { opacity: .8;  transform: scaleY(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkf-glow--boost { animation: none; opacity: .45; }
+}
+
+.mkf-shine {                      /* shine · 1239:747 */
+  position: absolute;
+  left: 0; right: 0; bottom: -15px;
+  height: 600px;
+  filter: blur(45.031px);
+  mix-blend-mode: overlay;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml;utf8,<svg viewBox='0 0 1440 600' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.8999999761581421'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(147.34 4.2818e-14 5.8193e-13 50.591 720 60)'><stop stop-color='rgba(0,0,0,0)' offset='0.3741'/><stop stop-color='rgba(0,0,0,0)' offset='0.625'/><stop stop-color='rgba(0,0,0,0)' offset='0.785'/><stop stop-color='rgba(64,64,64,0.25)' offset='0.83875'/><stop stop-color='rgba(128,128,128,0.5)' offset='0.8925'/><stop stop-color='rgba(191,191,191,0.75)' offset='0.94625'/><stop stop-color='rgba(255,255,255,1)' offset='1'/></radialGradient></defs></svg>");
+}
+
+/* ── Invaders de fondo (1239:778) ────────────────────────── */
+.mkf-invaders { position: absolute; inset: 0; pointer-events: none; }
+.mkf-invader {
+  /* 5×5 celdas de 24px: el SVG mide 121px y su origen cae sobre una línea de la malla */
+  position: absolute;
+  width: 121px; height: 121px;
+  opacity: .4;                    /* capa al 40 % */
+  mix-blend-mode: color-dodge;    /* Color dodge */
+}
+.mkf-invader svg { display: block; overflow: visible; }
+/* cada cuadro aparece/desaparece en saltos, como pixel */
+.mkf-invader .mkf-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity .24s steps(3, end), transform .24s steps(3, end);
+}
+.mkf-invader .mkf-cell.is-off { opacity: 0; transform: scale(.35); }
+
+/* ── Invader caminante ───────────────────────────────────── */
+.mkf-walker {
+  position: absolute;
+  left: 0;
+  top: calc(var(--mkf-walk-line) - 8 * var(--mkf-step) + 1.77px); /* los pies tocan la línea */
+  width: calc(11 * var(--mkf-step) - 1.77px);
+  height: calc(8 * var(--mkf-step) - 1.77px);
+  filter: var(--mkf-walker-glow);
+  will-change: transform;
+  cursor: pointer;
+  z-index: 2;
+}
+.mkf-walker__flip, .mkf-walker__body { position: absolute; inset: 0; }
+.mkf-walker__flip { transition: transform .12s steps(2); }
+.mkf-walker[data-dir="-1"] .mkf-walker__flip { transform: scaleX(-1); }
+.mkf-walker__body { transition: transform .08s steps(1); }
+.mkf-walker[data-frame="1"] .mkf-walker__body { transform: translateY(-2px); }
+
+.mkf-walker__legs { position: absolute; inset: 0; visibility: hidden; }
+.mkf-walker[data-frame="0"] .mkf-walker__legs[data-f="0"],
+.mkf-walker[data-frame="1"] .mkf-walker__legs[data-f="1"] { visibility: visible; }
+
+.mkf-tile {
+  position: absolute;
+  width: var(--mkf-tile); height: var(--mkf-tile);
+  border-radius: var(--mkf-tile-radius);
+  background: linear-gradient(to bottom, var(--mkf-tile-a), var(--mkf-tile-b));
+  box-shadow: var(--mkf-tile-shine);
+}
+.mkf-tile--alt { background: linear-gradient(to bottom, var(--mkf-tile-alt-a), var(--mkf-tile-alt-b)); }
+.mkf-tile--eye { background: var(--mkf-eye); box-shadow: none; }
+.mkf-tile--pupil { background: linear-gradient(to bottom, var(--mkf-pupil-a), var(--mkf-pupil-b)); }
+/* parpadeo: los ojos se cierran con el color del cuerpo */
+.mkf-walker.is-blink .mkf-tile--eye,
+.mkf-walker.is-blink .mkf-tile--pupil { background: linear-gradient(to bottom, var(--mkf-tile-a), var(--mkf-tile-b)); box-shadow: var(--mkf-tile-shine); }
+
+/* salto al hacer clic */
+.mkf-walker.is-jump .mkf-walker__body { animation: mkf-jump .5s cubic-bezier(.3, .7, .4, 1); }
+@keyframes mkf-jump {
+  0%   { transform: translateY(0) scaleY(1); }
+  15%  { transform: translateY(2px) scaleY(.92); }
+  45%  { transform: translateY(-46px) scaleY(1.04); }
+  80%  { transform: translateY(0) scaleY(1); }
+  90%  { transform: translateY(1px) scaleY(.95); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkf-walker__flip, .mkf-walker__body { transition: none; }
+  .mkf-walker.is-jump .mkf-walker__body { animation: none; }
+}

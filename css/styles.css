@@ -1585,10 +1585,18 @@ a.work-small-card:focus-visible {
   .single-related-grid .hover-btn--sm { display: none; }
 
   /* Get in touch */
-  .section-new-projects { padding: 150px 20px 56px; }
-  .ghost-text--np { top: 60px; font-size: 88px; left: -8px; }
-  .new-projects-content h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.64px; }
-  .new-projects-content > .np-text-group > p { font-size: 16px; line-height: 26px; }
+  .section-new-projects { padding: 196px 24px 64px; }
+  .ghost-text--np {
+    top: 0;
+    left: -7px;
+    width: 405px;
+    font-size: 88px;
+    line-height: 72px;
+    letter-spacing: -8px;
+    white-space: normal;
+  }
+  .new-projects-content h2 { font-size: 48px; line-height: 56px; letter-spacing: -0.96px; }
+  .new-projects-content > .np-text-group > p { font-size: 18px; line-height: 30px; }
   .page-home .section-new-projects { margin-bottom: -86px; }
 }
 
@@ -1636,18 +1644,90 @@ a.work-small-card:focus-visible {
     height: auto;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
-    padding: 20px;
+    gap: 16px;
+    padding: 33px 24px;
     text-align: center;
   }
-  .bar-footer a { white-space: nowrap; }
+  .bar-footer a { order: -1; white-space: nowrap; font-weight: 600; }
 }
 
-/* Header on small phones: socials no longer push past the edge */
-@media (max-width: 480px) {
+/* Header on phones: Figma header_mb — logo, menu button, 3 icons */
+@media (max-width: 640px) {
+  .header-mobile-btn { margin-left: 16px; margin-right: auto; }
+  .social-icon[aria-label="Figma"] { display: none; }
+  .header-social { gap: 20px; }
+  .social-icon img { width: 24px; height: 24px; }
+}
+@media (pointer: coarse) and (max-width: 640px) {
+  .header-social { gap: 0; }
+}
+/* Very small phones: shrink so everything still fits */
+@media (max-width: 400px) {
   .site-header { padding: 0 16px; }
   .header-logo img { width: 48px; height: 48px; }
   .header-mobile-btn { margin-left: 10px; margin-right: auto; }
   .header-social { gap: 0; }
   .social-icon { min-width: 36px; }
+}
+
+/* ─── Home: mobile (Figma home-mb 1259:3437) ─────────────────── */
+@media (max-width: 640px) {
+  /* Hero */
+  .section-hero { padding: 67px 24px 91px; }
+  /* the glow fades out instead of ending in a hard line */
+  .hero-blobs {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+  .hero-title h1 {
+    font-size: min(152px, 36.7vw);
+    line-height: 1.08;
+    letter-spacing: -0.07em;
+    padding-bottom: 0;
+  }
+  .hero-title p {
+    font-size: 28px;
+    line-height: 32px;
+    letter-spacing: -1px;
+    color: var(--text-weak);
+    mix-blend-mode: normal;
+    max-width: 366px;
+    margin-top: -2px;
+  }
+  .hero-title p br { display: none; }
+
+  /* Work */
+  .section-work { padding: 92px 24px 128px; }
+  .ghost-text--work {
+    top: 0;
+    left: -21px;
+    font-size: 88px;
+    letter-spacing: -8px;
+  }
+  .section-header {
+    height: auto;
+    overflow: visible;
+    justify-content: flex-start;
+    gap: 24px;
+    margin-bottom: 46px;
+  }
+  .work-grid { flex-direction: column; align-items: stretch; gap: 20px; }
+  .big-card { flex: none; width: 100%; height: 298px; }
+  .small-cards-grid { grid-template-columns: 1fr; gap: 24px; width: 100%; }
+  .small-card { width: 100%; height: 295px; }
+  .big-card:hover, .small-card:hover { transform: none; }
+
+  /* Big card: no hover on phones, so it shows its overlay, arrow and title */
+  .big-card::before { opacity: 1; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .big-card .card-bar {
+    height: 112px;
+    opacity: 1;
+    transform: none;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .big-card .hover-btn { opacity: 1; transform: none; bottom: 16px; left: 16px; }
+  .big-card .card-info { bottom: 23px; left: 16px; transform: translateX(96px); }
 }

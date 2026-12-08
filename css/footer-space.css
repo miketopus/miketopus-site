@@ -24,8 +24,9 @@
   --mkf-pupil-b: #0b0b13;
   --mkf-tile-shine: inset 0 0.591px 1.181px 0 rgba(255, 255, 255, 0.25);
   --mkf-walker-glow: drop-shadow(0 1.181px 14.174px rgba(107, 74, 255, 0.55));
-  /* Línea sobre la que camina: la horizontal nº 20 (y = 456px, de las brillantes). Cambia este valor para moverlo */
-  --mkf-walk-line: 456px;
+  /* Camina sobre la barra del footer (.bar-footer): sus pies tocan el borde
+     inferior del arte, justo donde empieza la barra (585px) */
+  --mkf-walk-line: 585px;
 
   overflow: clip;
   isolation: isolate;             /* los blend modes se mezclan solo dentro del footer, como en Figma */

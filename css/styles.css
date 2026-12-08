@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+@import url('footer-space.css'); /* arte animado del footer (lo monta js/components/footer-space.js) */
 
 site-header { display: block; }
 work-card    { display: contents; }
@@ -587,27 +588,8 @@ button { cursor: pointer; border: none; background: none; }
   position: relative;
   height: 585px;
   overflow: hidden;
-  background-image: url('../assets/_footer-space.png');
-  background-size: cover;
-  background-position: center top;
+  /* el arte (malla, luces e invaders) lo dibuja css/footer-space.css + js/components/footer-space.js */
 }
-
-/* Space invaders */
-.space-invader {
-  position: absolute;
-  width: 119px;
-  height: 119px;
-  mix-blend-mode: color-dodge;
-  z-index: 2;
-  pointer-events: none;
-}
-.si-1 { left: calc(50% - 695px); top: 193px; }
-.si-2 { left: calc(50% - 455px); top:  98px; }
-.si-3 { left: calc(50% - 431px); top: 289px; }
-.si-4 { left: calc(50% -  23px); top: 193px; }
-.si-5 { left: calc(50% + 313px); top: 337px; }
-.si-6 { left: calc(50% + 577px); top: 193px; }
-.si-7 { left: calc(50% + 817px); top: 297px; }
 
 /* Bar Footer */
 .bar-footer {

@@ -2,6 +2,7 @@
  * <site-footer>
  *
  * Custom Element that renders the full site footer.
+ * The animated space art is mounted by js/components/footer-space.js.
  * No shadow DOM — inherits global styles from css/styles.css.
  */
 (function () {
@@ -18,6 +19,20 @@
             <a href="wall-space.html">Wall Space Store</a>
           </div>
         </footer>`;
+      SiteFooter.mountSpace(this.querySelector('.footer-space'));
+    }
+
+    // Monta el arte animado; si footer-space.js aún no está en la página, lo carga una vez
+    static mountSpace(el) {
+      if (window.FooterSpace) return window.FooterSpace.mount(el);
+      if (!document.querySelector('script[data-footer-space]')) {
+        const src = (document.currentScript && document.currentScript.src) ||
+          [...document.scripts].map(s => s.src).find(s => s.includes('site-footer.js')) || '';
+        const s = document.createElement('script');
+        s.src = src.replace('site-footer.js', 'footer-space.js') || 'js/components/footer-space.js';
+        s.dataset.footerSpace = '';
+        document.head.appendChild(s);   // al cargar, monta todos los .footer-space
+      }
     }
   }
 

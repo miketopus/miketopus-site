@@ -178,6 +178,9 @@
   height: calc(8 * var(--mkf-step) - 1.77px);
   will-change: transform;
   cursor: pointer;
+  touch-action: manipulation;     /* toques rápidos en móvil sin el zoom de doble toque */
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
   z-index: 2;
 }
 .mkf-walker__flip, .mkf-walker__body { position: absolute; inset: 0; }

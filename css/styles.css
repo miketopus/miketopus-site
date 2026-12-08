@@ -607,6 +607,15 @@ a.work-small-card:focus-visible {
   line-height: 56px;
   letter-spacing: -0.96px;
 }
+/* Button keeps its own width (the column would stretch it) */
+.new-projects-content > .btn-pill { align-self: flex-start; }
+
+/* Home: the section sits slightly over the top of the footer art */
+.page-home .section-new-projects {
+  z-index: 2;
+  margin-bottom: -140px;
+}
+
 .new-projects-content > .np-text-group > p {
   font-size: 18px;
   line-height: 30px;
@@ -1580,7 +1589,7 @@ a.work-small-card:focus-visible {
   .ghost-text--np { top: 60px; font-size: 88px; left: -8px; }
   .new-projects-content h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.64px; }
   .new-projects-content > .np-text-group > p { font-size: 16px; line-height: 26px; }
-  .new-projects-content .btn-pill { align-self: flex-start; }
+  .page-home .section-new-projects { margin-bottom: -72px; }
 }
 
 /* ─── Work page: tablet & mobile ─────────────────────────────── */

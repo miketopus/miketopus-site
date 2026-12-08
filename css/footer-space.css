@@ -11,22 +11,18 @@
   --mkf-bg-top: #090a0d;
   --mkf-bg-bottom: #141133;
 
-  /* Invader caminante (Figma 2438:5929) */
+  /* Invader caminante: forma del Figma 2438:5929, colores del azul 2441:6412 */
   --mkf-tile: 9.45px;
   --mkf-step: 11.22px;          /* tile + gap de 1.77px */
   --mkf-tile-radius: 1.772px;
-  --mkf-tile-a: #ff4800;
-  --mkf-tile-b: #fd7b31;
-  --mkf-tile-alt-a: #fd7b31;
-  --mkf-tile-alt-b: #f1600d;
+  --mkf-tile-a: #0084ff;
+  --mkf-tile-b: #3737ee;
+  --mkf-tile-alt-a: #8b5cf6;
+  --mkf-tile-alt-b: #6420ff;
   --mkf-eye: #ffffff;
   --mkf-pupil-a: #2b2850;
   --mkf-pupil-b: #0b0b13;
-  --mkf-tile-shine: inset 0 0.591px 1.181px 0 rgba(255, 255, 255, 0.25);
-  --mkf-walker-glow: drop-shadow(0 1.181px 14.174px rgba(107, 74, 255, 0.55));
-  /* Camina sobre la barra del footer (.bar-footer): sus pies tocan el borde
-     inferior del arte, justo donde empieza la barra (585px) */
-  --mkf-walk-line: 585px;
+  --mkf-tile-shine: none;         /* sin sombra/brillo en los tiles del caminante */
 
   overflow: clip;
   isolation: isolate;             /* los blend modes se mezclan solo dentro del footer, como en Figma */
@@ -128,27 +124,28 @@
 .mkf-glow {                       /* Gradient+Blur · 1239:746 */
   position: absolute;
   left: -86px; right: -86px; bottom: -50px;
-  height: 635px;
+  height: calc(100% + 50px);     /* 635px en el footer de 585px; se encoge con footers más bajos (iPad/móvil) para que el degradado no se corte arriba */
   filter: blur(45.031px);
   mix-blend-mode: screen;
   background: center / 100% 100% no-repeat url("data:image/svg+xml;utf8,<svg viewBox='0 0 1612 635' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.8999999761581421'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(198.74 4.5315e-14 6.5144e-13 64.514 806 63.5)'><stop stop-color='rgba(0,0,0,0)' offset='0.3741'/><stop stop-color='rgba(24,9,64,0.25)' offset='0.43682'/><stop stop-color='rgba(48,18,128,0.5)' offset='0.49955'/><stop stop-color='rgba(71,26,191,0.75)' offset='0.56227'/><stop stop-color='rgba(95,35,255,1)' offset='0.625'/><stop stop-color='rgba(88,72,255,1)' offset='0.665'/><stop stop-color='rgba(80,109,254,1)' offset='0.705'/><stop stop-color='rgba(73,145,254,1)' offset='0.745'/><stop stop-color='rgba(65,182,253,1)' offset='0.785'/><stop stop-color='rgba(113,200,254,1)' offset='0.83875'/><stop stop-color='rgba(160,219,254,1)' offset='0.8925'/><stop stop-color='rgba(208,237,255,1)' offset='0.94625'/><stop stop-color='rgba(255,255,255,1)' offset='1'/></radialGradient></defs></svg>");
 }
 
 /* Respiración del resplandor: una copia del mismo degradado se suma
-   (screen) y sube/baja muy lento desde abajo. Mínimo: algo más intenso
-   que el Figma; máximo: bastante más intenso y un poco más alto. */
+   (screen) y sube/baja muy lento desde abajo. En reposo no suma nada
+   (colores 1:1 con Figma); en el pico apenas aviva el resplandor.
+   Más de ~.25 lava el degradado hacia blanco y se ve opaco. */
 .mkf-glow--boost {
-  opacity: .3;
+  opacity: 0;
   transform-origin: 50% 100%;
   will-change: opacity, transform;
   animation: mkf-breathe 14s ease-in-out infinite;
 }
 @keyframes mkf-breathe {
-  0%, 100% { opacity: .3;  transform: scaleY(1); }
-  50%      { opacity: .8;  transform: scaleY(1.08); }
+  0%, 100% { opacity: 0;   transform: scaleY(1); }
+  50%      { opacity: .25; transform: scaleY(1.06); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mkf-glow--boost { animation: none; opacity: .45; }
+  .mkf-glow--boost { animation: none; opacity: 0; }
 }
 
 .mkf-shine {                      /* shine · 1239:747 */
@@ -182,10 +179,9 @@
 .mkf-walker {
   position: absolute;
   left: 0;
-  top: calc(var(--mkf-walk-line) - 8 * var(--mkf-step) + 1.77px); /* los pies tocan la línea */
+  bottom: 0;                      /* los pies tocan el borde inferior del arte (donde empieza la barra), a cualquier alto */
   width: calc(11 * var(--mkf-step) - 1.77px);
   height: calc(8 * var(--mkf-step) - 1.77px);
-  filter: var(--mkf-walker-glow);
   will-change: transform;
   cursor: pointer;
   z-index: 2;
@@ -193,12 +189,21 @@
 .mkf-walker__flip, .mkf-walker__body { position: absolute; inset: 0; }
 .mkf-walker__flip { transition: transform .12s steps(2); }
 .mkf-walker[data-dir="-1"] .mkf-walker__flip { transform: scaleX(-1); }
-.mkf-walker__body { transition: transform .08s steps(1); }
-.mkf-walker[data-frame="1"] .mkf-walker__body { transform: translateY(-2px); }
+/* Ciclo de 4 pasos, como el invader de la página de gracias: en los pasos
+   2 y 4 el cuerpo baja 4px y los tentáculos 2px (escalado a este tile:
+   9.45/16 → 2.36px y 1.18px). Los "brazos" no se mueven, cambian de forma. */
+.mkf-walker__top,
+.mkf-walker__tentacles { position: absolute; inset: 0; }
+.mkf-walker[data-frame="1"] .mkf-walker__top,
+.mkf-walker[data-frame="3"] .mkf-walker__top { transform: translateY(2.36px); }
+.mkf-walker[data-frame="1"] .mkf-walker__tentacles,
+.mkf-walker[data-frame="3"] .mkf-walker__tentacles { transform: translateY(1.18px); }
 
 .mkf-walker__legs { position: absolute; inset: 0; visibility: hidden; }
 .mkf-walker[data-frame="0"] .mkf-walker__legs[data-f="0"],
-.mkf-walker[data-frame="1"] .mkf-walker__legs[data-f="1"] { visibility: visible; }
+.mkf-walker[data-frame="1"] .mkf-walker__legs[data-f="1"],
+.mkf-walker[data-frame="2"] .mkf-walker__legs[data-f="2"],
+.mkf-walker[data-frame="3"] .mkf-walker__legs[data-f="3"] { visibility: visible; }
 
 .mkf-tile {
   position: absolute;
@@ -214,7 +219,8 @@
 .mkf-walker.is-blink .mkf-tile--eye,
 .mkf-walker.is-blink .mkf-tile--pupil { background: linear-gradient(to bottom, var(--mkf-tile-a), var(--mkf-tile-b)); box-shadow: var(--mkf-tile-shine); }
 
-/* salto al hacer clic */
+
+/* salto al hacer clic o con la barra espaciadora */
 .mkf-walker.is-jump .mkf-walker__body { animation: mkf-jump .5s cubic-bezier(.3, .7, .4, 1); }
 @keyframes mkf-jump {
   0%   { transform: translateY(0) scaleY(1); }

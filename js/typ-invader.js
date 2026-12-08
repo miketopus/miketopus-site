@@ -97,7 +97,7 @@
     startIdle();
   }
 
-  // ── Sky: pixel stars + random falling comets ───────────────────
+  // ── Sky: pixel stars ────────────────────────────────────────────
   // Stars from the Figma frame (1440×928): [x, y, size, rgba]
   var W = 'rgba(255,255,255,', P = 'rgba(139,92,246,', B = 'rgba(124,184,255,';
   var STARS = [
@@ -113,14 +113,6 @@
     [194,72,3,W+'.24)'],[865,851,3,W+'.27)'],[965,219,3,B+'.7)']
   ];
 
-  // Comet (Figma: _pixel-comet) on a 10px step: [col, row, color]. Head is
-  // bottom-left, the trail fades up and to the right.
-  var COMET = [
-    [8,0,'rgba(139,92,246,.08)'],[7,1,'rgba(139,92,246,.11)'],[6,2,'rgba(115,92,243,.22)'],
-    [5,3,'rgba(139,92,246,.34)'],[4,4,'rgba(91,91,240,.45)'],[3,5,'rgba(139,92,246,.56)'],
-    [4,5,'rgba(99,114,244,.31)'],[2,6,'rgba(35,85,244,.68)'],[3,6,'rgba(35,85,244,.37)'],
-    [1,7,'#2355f4'],[2,7,'rgba(35,85,244,.43)'],[0,8,'#fff']
-  ];
 
   function initSky(sky) {
     STARS.forEach(function (s, i) {
@@ -130,51 +122,6 @@
         'px;height:' + s[2] + 'px;background:' + s[3] + ';animation-delay:' + (-Math.random() * 4).toFixed(2) + 's';
       sky.appendChild(el);
     });
-
-    if (REDUCED || !sky.animate) return;
-
-    function comet() {
-      var scale = 0.45 + Math.random() * 0.8;            // 0.45×–1.25× the Figma comet
-      var step = 10 * scale, size = 8 * scale;
-      var el = document.createElement('div');
-      el.className = 'typ-comet';
-      el.style.width = (8 * step + size) + 'px';
-      el.style.height = (8 * step + size) + 'px';
-      COMET.forEach(function (p) {
-        var px = document.createElement('i');
-        px.style.cssText = 'left:' + p[0] * step + 'px;top:' + p[1] * step + 'px;width:' + size +
-          'px;height:' + size + 'px;border-radius:' + size / 4 + 'px;background:' + p[2];
-        el.appendChild(px);
-      });
-
-      var w = sky.clientWidth, h = sky.clientHeight;
-      var x = w * (0.15 + Math.random() * 0.95);         // start anywhere across the top/right
-      var y = -100 + Math.random() * h * 0.45;
-      var dist = 380 + Math.random() * 520;              // falls down-left at 45°
-      var dur = 1100 + Math.random() * 1300;
-      var alpha = 0.5 + Math.random() * 0.4;
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
-      sky.appendChild(el);
-
-      el.animate([
-        { transform: 'translate(0, 0)', opacity: 0 },
-        { opacity: alpha, offset: 0.15 },
-        { opacity: alpha, offset: 0.75 },
-        { transform: 'translate(' + -dist + 'px, ' + dist + 'px)', opacity: 0 }
-      ], { duration: dur, easing: 'cubic-bezier(0.3, 0, 0.7, 1)' }).onfinish = function () {
-        el.remove();
-      };
-    }
-
-    function loop() {
-      if (!document.hidden) {
-        comet();
-        if (Math.random() < 0.25) setTimeout(comet, 250 + Math.random() * 400); // the odd pair
-      }
-      setTimeout(loop, 1200 + Math.random() * 2800);
-    }
-    setTimeout(loop, 900);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

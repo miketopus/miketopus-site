@@ -46,6 +46,11 @@
   animation: cs-blink 0.7s step-end infinite;
 }
 
+/* Fades out once the form is on screen (js/coming-soon.js) */
+.cs-commit { transition: opacity 0.6s cubic-bezier(0.76, 0, 0.24, 1); }
+.cs-commit.is-gone,
+.cs-sub.is-visible.is-gone { opacity: 0; }  /* beats .cs-sub.is-visible, defined below */
+
 @keyframes cs-blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
@@ -82,8 +87,8 @@
 }
 
 .cs-preview {
-  width: 400px;
-  height: 279px;
+  width: 478px;   /* Figma: preview-twitch 2403:7271 */
+  height: 280px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   flex-shrink: 0;
@@ -114,8 +119,8 @@
   border: 1px solid rgba(71, 43, 239, 0.8);
   border-radius: var(--radius-sm);
   background: rgba(9, 10, 13, 0.5);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(20px);           /* desenfoca la grilla y el arte de atrás */
+  -webkit-backdrop-filter: blur(20px);
   transition: border-color 0.15s;
 }
 .cs-field:focus-within { border-color: var(--text-accent); }
@@ -201,7 +206,7 @@
   width: 54.293px;
   height: 35.847px;
   box-sizing: border-box;
-  border: 1px solid #fff;
+  border: 1px solid var(--text-link);  /* Figma artboards 2403:7260: #835EED */
   border-radius: 6px;
   object-fit: cover;
   transform-origin: 50% 50%;
@@ -242,10 +247,12 @@
   color: var(--text-strong);
 }
 .cs-perk-sub {
-  font-weight: 300;
+  font-weight: 400;
   font-size: 14px;
   letter-spacing: -0.28px;
-  color: var(--text-accent);
+  color: var(--text-weak);
+  mix-blend-mode: plus-lighter;   /* Figma: Plus lighter, 90% */
+  opacity: 0.9;
 }
 
 /* ─── Footer ───────────────────────────────────────────────────── */
@@ -265,39 +272,55 @@
   left: 0;
   right: 0;
   z-index: 5;
-  padding: 0 40px 0 0;
+  gap: 24px;
+  padding: 0 48px 0 0;      /* Figma bar-footer 2292:4491: icons flush left, rights 48px from the right */
   background: #0a0b0f;
 }
 
 /* Icons sit on a solid black block flush to the left edge */
 .page-coming-soon .bar-footer .header-social {
   align-self: stretch;
-  gap: 28px;
+  flex-shrink: 0;
+  gap: 40px;
   padding: 0 56px 0 40px;
   background: #000;
 }
-
-/* Spans inherit the 16px text — styles.css sets .bar-footer span to 18px */
-.page-coming-soon .bar-footer span { font-size: inherit; line-height: inherit; }
-.bar-footer .cs-date { color: var(--text-link); }
-
-/* Social icons — 24px with btn-press bounce on hover */
+/* Social icons — 24px, full white, btn-press bounce on hover */
 .page-coming-soon .bar-footer .social-icon { opacity: 1; }
-.page-coming-soon .bar-footer .social-icon img {
-  width: 24px;
-  height: 24px;
-}
-.page-coming-soon .bar-footer .social-icon:hover {
-  animation: btn-press 0.35s ease forwards;
-}
+.page-coming-soon .bar-footer .social-icon img { width: 24px; height: 24px; }
+.page-coming-soon .bar-footer .social-icon:hover { animation: btn-press 0.35s ease forwards; }
 
-.cs-broadcast {
+/* Left: "miketopus broadcasting on [date] on Twitch."  ·  Right: rights */
+.cs-broadcast,
+.cs-rights {
   font-weight: 400;
   font-size: 16px;
   line-height: 16px;
   letter-spacing: -0.32px;
-  color: var(--text-strong);
+  white-space: nowrap;
 }
+.cs-broadcast { color: var(--text-strong); }
+.cs-form .cs-broadcast { white-space: normal; }  /* may wrap on narrow screens */
+.cs-rights { color: var(--text-weak); }
+
+/* Rights line sits on the right edge of the bar */
+.page-coming-soon .bar-footer .cs-rights { margin-left: auto; }
+
+/* Broadcast line — in the form on index.html, in the bar on typ.html.
+   Spans inherit the 16px text — styles.css sets .bar-footer span to 18px */
+.page-coming-soon .cs-broadcast span { font-size: inherit; line-height: inherit; }
+.page-coming-soon .cs-when { color: var(--text-strong); }   /* Figma 2441:6387: todo blanco, solo los [ ] en gris */
+.page-coming-soon .cs-bracket { color: var(--text-sub); }
+/* "Twitch" links to the channel */
+.page-coming-soon .cs-twitch {
+  font: inherit;            /* styles.css gives footer links 18px/600 */
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-position: from-font;
+  text-underline-offset: 3px;
+}
+.page-coming-soon .cs-twitch:hover { color: var(--text-link); }
 
 /* ═══ Thank-you page (typ.html) ════════════════════════════════ */
 .page-typ .footer-space {
@@ -305,7 +328,7 @@
   background: linear-gradient(180deg, #090a0d 0%, #141133 100%);
 }
 
-.page-typ { --clear: 80px; }
+.page-typ { --clear: 80px; --bar-h: 0px; } /* no footer bar here: art sits on the bottom edge */
 
 .typ-logo {
   position: relative;
@@ -334,7 +357,6 @@
   grid-template-columns: repeat(11, 16px);
   grid-auto-rows: 16px;
   gap: 3px;
-  filter: drop-shadow(0 2px 24px rgba(107, 74, 255, 0.55));
 }
 /* Walk cycle: on frames 2 and 4 the body bobs down 4px, tentacles 2px */
 .typ-invader .typ-body,
@@ -343,10 +365,11 @@
 .typ-invader.is-down .typ-tentacle { transform: translateY(2px); }
 .typ-tile {
   border-radius: 3px;
-  background: linear-gradient(180deg, var(--text-accent) 0%, #3737ee 100%);
+  /* Blue invader (Figma 2441:6412) — same colors as the footer's walking invader */
+  background: linear-gradient(180deg, #0084ff 0%, #3737ee 100%);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
 }
-.typ-tile.is-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6420ff 100%); }
+.typ-tile.is-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6420ff 100%); } /* alternate tile */
 
 /* Eye = two white slots + a dark pupil that slides between them */
 .typ-eye {
@@ -447,8 +470,10 @@
   border: 1px solid rgba(71, 43, 239, 0.3);
 }
 .typ-link--dribbble { background: #ea4c89; }
+/* Main action: download the wallpapers (Dropbox) */
+.typ-link--download { background: #472bef; }
 
-/* Sky: pixel stars + comets that fall now and then (behind the content) */
+/* Sky: twinkling pixel stars (behind the content) */
 .typ-sky {
   position: fixed;
   inset: 0 0 var(--bar-h) 0;
@@ -462,15 +487,6 @@
 }
 .typ-star.is-twinkle { animation: typ-twinkle 4s ease-in-out infinite; }
 @keyframes typ-twinkle { 50% { opacity: 0.25; } }
-.typ-comet {
-  position: absolute;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.typ-comet i {
-  position: absolute;
-  display: block;
-}
 
 /* ═══ Responsive ═══════════════════════════════════════════════ */
 
@@ -489,25 +505,33 @@
     width: 100%;
     max-width: 560px;
   }
-  .cs-preview { width: 100%; height: auto; aspect-ratio: 400 / 279; }
+  .cs-preview { width: 100%; height: auto; aspect-ratio: 478 / 280; }
   .cs-form { width: 100%; }
-  /* Shorter glow so it doesn't wash out the stacked form */
-  .page-coming-soon .footer-space { height: 360px; }
+
+  /* Footer joins the page flow under the content instead of sitting fixed
+     over it: the stacked form never lands on the bright glow, and the page
+     simply scrolls to reach the art. Bleeds edge to edge past the gutter. */
+  .page-coming-soon { padding-bottom: 0; }
+  .page-coming-soon .site-footer { margin: 64px calc(-1 * var(--page-x)) 0; }
+  .page-coming-soon .footer-space,
+  .page-coming-soon .bar-footer { position: relative; bottom: auto; }
+  .page-coming-soon .footer-space { height: 320px; }
 }
 
 /* Bar gets crowded before the layout does */
 @media (max-width: 860px) {
-  .page-coming-soon .bar-footer { gap: 16px; padding-right: 24px; }
-  .page-coming-soon .bar-footer .header-social { gap: 20px; padding: 0 24px; flex-shrink: 0; }
-  .cs-broadcast { min-width: 0; font-size: 14px; line-height: 18px; text-align: right; }
+  .page-coming-soon .bar-footer { gap: 16px; padding: 0 24px 0 0; }
+  .page-coming-soon .bar-footer .header-social { gap: 24px; padding: 0 32px 0 24px; }
+  .cs-broadcast, .cs-rights { font-size: 14px; line-height: 18px; }
 }
 
 /* Phones */
 @media (max-width: 640px) {
-  .page-coming-soon { --page-x: 16px; --clear: 132px; padding-bottom: calc(var(--bar-h) + 32px); }
+  .page-coming-soon { --page-x: 16px; --clear: 132px; }
   .page-typ { --clear: 40px; }
   .cs-header { top: 40px; }
-  .page-coming-soon .footer-space { height: 200px; }
+  .page-coming-soon .site-footer { margin-top: 48px; }
+  .page-coming-soon .footer-space { height: 240px; }
 
   .cs-content { margin-top: 0; }
   .cs-form-title, .typ-title { font-size: 26px; line-height: 28px; }
@@ -519,9 +543,13 @@
   .typ-logo { margin-bottom: 32px; }
   .typ-links { gap: 16px; }
 
-  .page-coming-soon .bar-footer { gap: 12px; padding-right: 16px; }
-  .page-coming-soon .bar-footer .header-social { gap: 0; padding: 0 8px; }
-  .cs-broadcast { font-size: 11px; line-height: 15px; }
+  /* Phones: slimmer bar; icons keep 44px tap targets, rights shrinks */
+  .page-coming-soon .bar-footer { height: 64px; gap: 8px; padding: 0 12px 0 0; }
+  .page-coming-soon .bar-footer .header-social { gap: 0; padding: 0 4px; }
+  /* 44px tap targets with any pointer, so the icons never touch */
+  .page-coming-soon .bar-footer .social-icon { min-width: 44px; min-height: 44px; justify-content: center; }
+  .cs-broadcast { font-size: 12px; line-height: 16px; }
+  .cs-rights { font-size: 11px; line-height: 16px; }
 }
 
 /* ─── TYP cascade: each block rises in, one after the other ──── */
@@ -546,8 +574,12 @@
 .page-typ .typ-contact-label { animation-delay: 0.75s; }
 .page-typ .typ-link:nth-child(1) { animation-delay: 0.87s; }
 .page-typ .typ-link:nth-child(2) { animation-delay: 0.97s; }
-/* hover bounce must still win once the entrance is done */
-.page-typ .typ-link:hover { animation: btn-press 0.35s ease forwards; }
+/* Hover bounce on top of the entrance. typ-in stays first in the list so the
+   browser keeps it as the same (finished) animation: replacing it would restart
+   it on mouse-out and the button would vanish for its delay, then fade back in. */
+.page-typ .typ-link:hover {
+  animation: typ-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, btn-press 0.35s ease forwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .page-typ .typ-logo, .page-typ .typ-invader, .page-typ .typ-status, .page-typ .typ-title,

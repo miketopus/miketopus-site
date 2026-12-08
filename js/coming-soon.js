@@ -29,6 +29,11 @@
 
     setTimeout(function () { if (sub) sub.classList.add('is-visible'); }, 2000);
     setTimeout(function () { if (content) content.classList.add('is-visible'); }, 2300);
+    // Once the form has finished fading in (2.3s + 0.6s), the header lines leave together
+    setTimeout(function () {
+      if (commit) commit.classList.add('is-gone');
+      if (sub) sub.classList.add('is-gone');
+    }, 3200);
   }
 
   // ── Subscribe form ─────────────────────────────────────────────

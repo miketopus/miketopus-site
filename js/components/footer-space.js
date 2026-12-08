@@ -18,7 +18,7 @@
   const H_LINES = 'ccdeeeeeeefegegeeecgccgccg';
   const BG_INVADERS = [[-635.5, 193], [-395.5, 98], [-371.5, 289], [36.5, 193], [876.5, 297], [372.5, 337], [636.5, 193]];
 
-  function markup() {
+  function markup(walker = true) {
     const v = [...V_LINES].map(c => `<i class="mkf-vl mkf-vl--${c.toLowerCase()}"></i>`).join('');
     const h = [...H_LINES].map(c => `<i class="mkf-hl mkf-hl--${c}"></i>`).join('');
     const inv = BG_INVADERS.map(([x, y]) =>
@@ -26,33 +26,53 @@
     return `<div class="mkf-grid"><div class="mkf-vlines">${v}</div><div class="mkf-hlines">${h}</div></div>` +
       `<div class="mkf-effects"><div class="mkf-glow"></div><div class="mkf-glow mkf-glow--boost"></div><div class="mkf-shine"></div></div>` +
       `<div class="mkf-invaders">${inv}</div>` +
-      `<div class="mkf-walker" data-mkf-walker></div>`;
+      (walker ? `<div class="mkf-walker" data-mkf-walker></div>` : '');
   }
 
   // Copia exacta del Figma 2438:5929 (_invader-walk naranja).
   // X tile · a tile alterno · W ojo blanco · P pupila · . vacío
   // Mira hacia la derecha; para la izquierda se espeja todo el sprite.
-  const FRAMES = [
-    [ // frame 0: pose exacta del Figma
+  // El cuerpo (filas 0-4) y los tentáculos (fila 5) son fijos; las dos
+  // filas de abajo ("brazos") cambian en cada paso, con el mismo ciclo
+  // de 4 pasos que el invader de la página de gracias (js/typ-invader.js).
+  const TOP = [
+    '...XX.XX...',
+    '..XXXXaXX..',
+    '.XWPXXXWPX.',
+    'XXXaXXXXaXX',
+    'X.XXaXXXX.X',
+  ];
+  // Caras alternas para el salto con la barra espaciadora: mismo contorno
+  // que TOP, solo cambian ojos y boca. Cada salto muestra la siguiente.
+  const FACES = [
+    [ // feliz: ojos ^ ^ y sonrisa
+      '...XX.XX...',
+      '..XWXXaWX..',
+      '.XWXWXWXWX.',
+      'XXXaXXXXaXX',
+      'X.XXPPPXX.X',
+    ],
+    [ // sorprendido: ojos abiertos y boca en "o"
       '...XX.XX...',
       '..XXXXaXX..',
-      '.XWPXXXWPX.',
-      'XXXaXXXXaXX',
-      'X.XXaXXXX.X',
-      '..X.X.X.X..',
-      '.a..X.a..X.',
-      '.X.......X.',
+      '.XWWXXXWWX.',
+      'XXXaXPXXaXX',
+      'X.XXaPXXX.X',
     ],
-    [ // frame 1: tentáculos recogidos (paso de la caminata)
+    [ // decidido: cejas y pupilas hacia adentro
       '...XX.XX...',
-      '..XXXXaXX..',
-      '.XWPXXXWPX.',
+      '..PXXXaXP..',
+      '.XWPXXXPWX.',
       'XXXaXXXXaXX',
       'X.XXaXXXX.X',
-      '..X.X.X.X..',
-      '..a.X.a.X..',
-      '...X...X...',
     ],
+  ];
+  const TENTACLES = ['..X.X.X.X..'];
+  const LEGS = [
+    ['.a..X.a..X.', '.X.......X.'], // paso 1: pose del Figma
+    ['aa..X..a.X.', 'X.....X..X.'], // paso 2 (el cuerpo baja)
+    ['.a..X.a..X.', '.X.......X.'], // paso 3
+    ['.a.X..a..XX', '.X..X.....X'], // paso 4 (el cuerpo baja)
   ];
 
   const STEP = 11.22;
@@ -72,10 +92,13 @@
   function build(el) {
     el.innerHTML =
       `<div class="mkf-walker__flip"><div class="mkf-walker__body">` +
-      FRAMES.map((fr, f) => `<div class="mkf-walker__legs" data-f="${f}">${tiles(fr, 0)}</div>`).join('') +
+      `<div class="mkf-walker__top">${tiles(TOP, 0)}</div>` +
+      `<div class="mkf-walker__tentacles">${tiles(TENTACLES, 5)}</div>` +
+      LEGS.map((rows, f) => `<div class="mkf-walker__legs" data-f="${f}">${tiles(rows, 6)}</div>`).join('') +
       `</div></div>`;
     el.dataset.frame = '0';
     el.dataset.dir = '1';
+    el.dataset.face = '0';
   }
 
   function init(el) {
@@ -84,7 +107,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const SPEED = 42;          // px por segundo
-    const FRAME_MS = 210;      // cambio de tentáculos
+    const FRAME_MS = 240;      // un paso del ciclo (igual que typ-invader.js)
     const MARGIN = 24;
     let x = 0, dir = 1, frame = 0, frameT = 0, last = 0;
     let pauseUntil = 0, nextPause = 0, running = false, raf = 0;
@@ -124,7 +147,7 @@
         if (x >= hi) { x = hi; setDir(-1); }
         if (x <= lo) { x = lo; setDir(1); }
         frameT += dt;
-        if (frameT >= FRAME_MS) { frameT = 0; frame ^= 1; el.dataset.frame = String(frame); }
+        if (frameT >= FRAME_MS) { frameT = 0; frame = (frame + 1) % LEGS.length; el.dataset.frame = String(frame); }
         place();
       }
       raf = requestAnimationFrame(tick);
@@ -139,16 +162,40 @@
     // parpadeo
     (function blink() {
       setTimeout(() => {
-        el.classList.add('is-blink');
+        if (el.dataset.face === '0') el.classList.add('is-blink'); // con otra cara no parpadea (pintaría la boca)
         setTimeout(() => { el.classList.remove('is-blink'); blink(); }, 130);
       }, 2200 + Math.random() * 3800);
     })();
 
-    // salto al clic
-    el.addEventListener('click', () => {
-      el.classList.remove('is-jump'); void el.offsetWidth; el.classList.add('is-jump');
-    });
+    // salto: con clic sobre el invader, o con la barra espaciadora (que
+    // además le cambia la cara; vuelve a la normal un rato después de caer)
+    let face = 0, faceT = 0;
+    // Cambia la cara reemplazando los cuadritos del cuerpo (más confiable que
+    // mostrar/ocultar capas: Firefox no siempre repinta eso durante el salto)
+    const top = el.querySelector('.mkf-walker__top');
+    const setFace = f => {
+      el.dataset.face = String(f);
+      if (f) el.classList.remove('is-blink');
+      top.innerHTML = tiles(f ? FACES[f - 1] : TOP, 0);
+    };
+    const jump = () => { el.classList.remove('is-jump'); void el.offsetWidth; el.classList.add('is-jump'); };
+    el.addEventListener('click', jump);
     el.addEventListener('animationend', () => el.classList.remove('is-jump'));
+
+    addEventListener('keydown', e => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t.closest && t.closest('input, textarea, select, button, a, [contenteditable]')) return; // no robarle el espacio al form
+      const fr = footer.getBoundingClientRect();  // footer fuera de pantalla: el espacio sigue haciendo scroll
+      if (fr.bottom <= 0 || fr.top >= innerHeight) return;
+      e.preventDefault();
+      face = face % FACES.length + 1;
+      setFace(face);
+      clearTimeout(faceT);
+      faceT = setTimeout(() => setFace(0), 1400);
+      jump();
+    });
 
     addEventListener('resize', () => { const [lo, hi] = bounds(); x = Math.min(Math.max(x, lo), hi); place(); });
   }
@@ -168,7 +215,7 @@
 
     const CELL = 24;            // paso de la malla (igual que las líneas)
     const MAX = 10;              // pulsos simultáneos
-    const HEAD = '182,251,255'; // #B6FBFF
+    const HEAD = '21,0,185';    // #1500B9 — cabeza del brillo (antes #B6FBFF/blanco)
     const MID = '102,77,255';   // #664DFF
     const TAIL = '71,43,239';   // #472BEF
     let W = 0, H = 0, dpr = 1, pulses = [], nextSpawn = 0, last = 0, raf = 0, running = false;
@@ -253,7 +300,7 @@
       // cabeza luminosa
       const [hx, hy] = p.trail[n - 1];
       const g = ctx.createRadialGradient(hx + .5, hy + .5, 0, hx + .5, hy + .5, 9);
-      g.addColorStop(0, `rgba(255,255,255,${(.9 * a * fade).toFixed(3)})`);
+      g.addColorStop(0, `rgba(${HEAD},${(.9 * a * fade).toFixed(3)})`);
       g.addColorStop(.3, `rgba(${HEAD},${(.55 * a * fade).toFixed(3)})`);
       g.addColorStop(1, `rgba(${MID},0)`);
       ctx.fillStyle = g;
@@ -319,8 +366,12 @@ ${cells}
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const R = (a, b) => a + Math.random() * (b - a);
     const SIZE = 5;                       // 5×5 celdas
-    const ROW_MIN = 2, ROW_MAX = 14;      // franja vertical donde aparecen (como en el Figma)
+    // Franja vertical donde aparecen (filas 2–14 en el Figma de 585px). En
+    // footers más bajos (iPad, móvil) se acorta para que quepan enteros.
     const cols = () => Math.floor(footer.clientWidth / GRID);
+    const rowMax = () => Math.max(0, Math.min(14, Math.floor(footer.clientHeight / GRID) - SIZE));
+    const rowMin = () => Math.min(2, rowMax());
+    const colMax = () => Math.max(0, cols() - SIZE);
 
     const state = items.map((el, i) => {
       el.innerHTML = bgInvaderSVG(`mkf-inv${i}`);
@@ -330,13 +381,43 @@ ${cells}
         cells: [...el.querySelectorAll('.mkf-cell')],
         col: Math.round((cx + parseFloat(el.dataset.x) - 60.5) / GRID),
         row: Math.round((parseFloat(el.dataset.y) - 1) / GRID),
-        busy: false,
+        on: true,
       };
     });
+    const active = () => state.filter(s => s.on);
 
     const place = s => { s.el.style.left = s.col * GRID + 'px'; s.el.style.top = s.row * GRID + 'px'; };
-    state.forEach(place);
-    addEventListener('resize', () => state.forEach(s => { s.col = Math.min(s.col, Math.max(0, cols() - SIZE)); place(s); }));
+    const fits = s => s.col >= 0 && s.col <= colMax() && s.row >= rowMin() && s.row <= rowMax();
+    const clash = (s, col, row) => active().some(o => o !== s &&
+      Math.abs(o.col - col) < SIZE + 1 && Math.abs(o.row - row) < SIZE + 1);
+
+    // Los que caen fuera del footer (pantallas angostas o bajas) buscan una
+    // celda libre adentro; si no hay espacio para todos, los que sobran se ocultan.
+    function layout() {
+      state.forEach(s => {
+        s.on = true;
+        if (!fits(s) || clash(s, s.col, s.row)) {
+          const spot = freeSpot(s);
+          if (spot) { s.col = spot.col; s.row = spot.row; } else s.on = false;
+        }
+        s.el.style.display = s.on ? '' : 'none';
+        place(s);
+      });
+    }
+
+    // celda libre: dentro del footer y sin pisar a otro invader (1 celda de aire)
+    function freeSpot(self) {
+      for (let t = 0; t < 40; t++) {
+        const col = Math.floor(R(0, colMax() + 1));
+        const row = Math.floor(R(rowMin(), rowMax() + 1));
+        if (!clash(self, col, row)) return { col, row };
+      }
+      return null;
+    }
+
+    layout();
+    let resizeT = 0;
+    addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 150); });
     if (reduce) return;
 
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -349,20 +430,9 @@ ${cells}
       return span + 300;
     }
 
-    // celda libre: dentro del footer y sin pisar a otro invader (1 celda de aire)
-    function freeSpot(self) {
-      for (let t = 0; t < 40; t++) {
-        const col = Math.floor(R(0, Math.max(1, cols() - SIZE + 1)));
-        const row = Math.floor(R(ROW_MIN, ROW_MAX + 1));
-        const clash = state.some(o => o !== self &&
-          Math.abs(o.col - col) < SIZE + 1 && Math.abs(o.row - row) < SIZE + 1);
-        if (!clash) return { col, row };
-      }
-      return null;
-    }
-
     function cycle(s) {
       setTimeout(() => {
+        if (!s.on) return cycle(s);                         // oculto: no cabe en este footer
         const out = pieces(s, false);                       // se desarma
         setTimeout(() => {
           const spot = freeSpot(s);
@@ -389,7 +459,7 @@ ${cells}
   function mount(space) {
     if (!space || space.dataset.mkfMounted) return;
     space.dataset.mkfMounted = '1';
-    space.innerHTML = markup();
+    space.innerHTML = markup(space.dataset.walker !== 'off'); // data-walker="off": sin invader caminante
     initBgInvaders(space);
     initSheen(space);
     initSparks(space);

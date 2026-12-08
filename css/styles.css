@@ -613,7 +613,7 @@ a.work-small-card:focus-visible {
 /* Home: the section sits slightly over the top of the footer art */
 .page-home .section-new-projects {
   z-index: 2;
-  margin-bottom: -140px;
+  margin-bottom: -168px;
 }
 
 .new-projects-content > .np-text-group > p {
@@ -1589,7 +1589,7 @@ a.work-small-card:focus-visible {
   .ghost-text--np { top: 60px; font-size: 88px; left: -8px; }
   .new-projects-content h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.64px; }
   .new-projects-content > .np-text-group > p { font-size: 16px; line-height: 26px; }
-  .page-home .section-new-projects { margin-bottom: -72px; }
+  .page-home .section-new-projects { margin-bottom: -86px; }
 }
 
 /* ─── Work page: tablet & mobile ─────────────────────────────── */

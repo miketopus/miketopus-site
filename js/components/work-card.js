@@ -25,7 +25,7 @@
       if (variant === 'big') {
         const cls = featured ? 'big-card big-card--featured' : 'big-card';
         this.innerHTML = `
-          <article class="${cls}">
+          <a class="${cls}" href="${href}"${ext} aria-label="View ${title}">
             <img class="card-bg" src="${src}" alt="${title}">
             ${featured ? '<div class="card-overlay" aria-hidden="true"></div>' : ''}
             <div class="card-bar">
@@ -34,33 +34,33 @@
                 <p>${category}</p>
               </div>
             </div>
-            <a href="${href}"${ext} class="hover-btn" aria-label="View ${title}">${ARROW_LG}</a>
-          </article>`;
+            <span class="hover-btn" aria-hidden="true">${ARROW_LG}</span>
+          </a>`;
 
       } else if (variant === 'grid') {
         this.innerHTML = `
-          <article class="work-small-card">
+          <a class="work-small-card" href="${href}"${ext} aria-label="View ${title}">
             <img src="${src}" alt="${title}">
             <div class="work-card-info">
               <h3>${title}</h3>
               <p>${category}</p>
             </div>
-            <a href="${href}"${ext} class="hover-btn" aria-label="View ${title}">${ARROW_SM}</a>
-          </article>`;
+            <span class="hover-btn" aria-hidden="true">${ARROW_SM}</span>
+          </a>`;
 
       } else {
         // variant="small" — with optional featured modifier
         const cls = featured ? 'small-card small-card--featured' : 'small-card';
         this.innerHTML = `
-          <article class="${cls}">
+          <a class="${cls}" href="${href}"${ext} aria-label="View ${title}">
             <img class="card-img" src="${src}" alt="${title}">
             ${featured ? '<div class="card-overlay" aria-hidden="true"></div>' : ''}
             <div class="${featured ? 'card-content-featured' : 'small-card-info'}">
               <h3>${title}</h3>
               <p>${category}</p>
             </div>
-            <a href="${href}"${ext} class="hover-btn hover-btn--sm" aria-label="View ${title}">${ARROW_SM}</a>
-          </article>`;
+            <span class="hover-btn hover-btn--sm" aria-hidden="true">${ARROW_SM}</span>
+          </a>`;
       }
     }
   }

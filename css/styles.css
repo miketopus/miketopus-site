@@ -548,6 +548,38 @@ button { cursor: pointer; border: none; background: none; }
   font-size: 18px;
   line-height: 30px;
 }
+/* Text hidden until hover / keyboard focus */
+.small-card-info {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.small-card:hover .small-card-info,
+.small-card:focus-visible .small-card-info {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* The whole card is the link (js/components/work-card.js) */
+a.big-card,
+a.small-card,
+a.work-small-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.big-card:focus-visible,
+a.small-card:focus-visible,
+a.work-small-card:focus-visible {
+  outline: 2px solid var(--primary, #835eed);
+  outline-offset: 4px;
+}
+.big-card:focus-visible::before,
+.small-card:focus-visible::before,
+.big-card:focus-visible .card-bar,
+.big-card:focus-visible .hover-btn,
+.small-card:focus-visible .hover-btn { opacity: 1; transform: none; }
 
 /* ─── New Projects Section ───────────────────────────────────── */
 .section-new-projects {
@@ -876,11 +908,20 @@ button { cursor: pointer; border: none; background: none; }
   overflow: hidden;
   padding: 80px 152px 60px;
 }
+.work-page-head {
+  position: relative;
+  z-index: 1;
+  padding-top: 80px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.work-page-head .back-btn { flex-shrink: 0; }
 .work-page-hero h1 {
   font-family: var(--font-head);
-  font-size: clamp(96px, 17.8vw, 256px);
-  line-height: 0.95;
-  letter-spacing: -0.0625em;
+  font-size: clamp(64px, 10vw, 200px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
 }
 .ghost-text--page {
   top: 0;
@@ -1463,4 +1504,125 @@ button { cursor: pointer; border: none; background: none; }
 .single-related-grid .small-card {
   width: 100%;
   height: 216px;
+}
+
+/* ─── Single page: tablet & mobile ───────────────────────────── */
+@media (max-width: 1100px) {
+  .single-hero          { padding: 120px 48px 48px; }
+  /* the button drops below the title instead of squeezing it */
+  .single-hero-top      { flex-wrap: wrap; gap: 24px 32px; }
+  .single-meta          { flex: 1 1 320px; min-width: 0; }
+  .single-images        { padding: 0 48px; gap: 24px; }
+  .single-img-wrap      { height: auto; aspect-ratio: 16 / 10; }
+  .single-img-wrap--shot { aspect-ratio: auto; }
+  .single-related       { padding: 180px 48px 64px; }
+  .single-related-grid  { grid-template-columns: repeat(2, 1fr); }
+  .section-new-projects { padding: 240px 48px 72px; }
+}
+
+@media (max-width: 640px) {
+  /* Hero: back button + title on one row, button full width below */
+  .single-hero { padding: 32px 20px 32px; }
+  .single-hero-top {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .single-back { margin-top: 0; }
+  .single-back .back-btn { width: 48px; height: 48px; }
+  .single-back .back-btn svg { width: 20px; height: 20px; }
+  .single-meta { min-width: 0; flex: 1 1 0; }
+  .single-title {
+    font-size: 30px;
+    line-height: 34px;
+    letter-spacing: -0.6px;
+    overflow-wrap: anywhere;
+  }
+  .single-category { font-size: 15px; line-height: 24px; }
+  .single-hero-top .btn-pill {
+    flex: 1 1 100%;
+    justify-content: center;
+    padding: 16px 24px;
+    font-size: 20px;
+  }
+  .single-description { font-size: 16px; line-height: 26px; }
+
+  /* Images: edge-to-edge-ish with smaller radius */
+  .single-images   { padding: 0 12px; gap: 12px; }
+  .single-img-wrap { border-radius: var(--radius-sm); }
+
+  /* Related: 2 compact columns */
+  .single-related { padding: 112px 20px 48px; }
+  .single-related-ghost { top: 40px; font-size: 96px; }
+  .single-related-grid { gap: 12px; }
+  .single-related-grid .small-card { height: 140px; }
+  .single-related-grid .hover-btn--sm { display: none; }
+
+  /* Get in touch */
+  .section-new-projects { padding: 150px 20px 56px; }
+  .ghost-text--np { top: 60px; font-size: 88px; left: -8px; }
+  .new-projects-content h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.64px; }
+  .new-projects-content > .np-text-group > p { font-size: 16px; line-height: 26px; }
+  .new-projects-content .btn-pill { align-self: flex-start; }
+}
+
+/* ─── Work page: tablet & mobile ─────────────────────────────── */
+@media (max-width: 1100px) {
+  .page-work .work-page-hero { padding: 64px 48px 48px; }
+  .work-filters    { padding: 0 48px; }
+  .work-cards-grid { padding: 0 48px 64px; grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 820px) {
+  .work-cards-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+@media (max-width: 640px) {
+  .page-work .work-page-hero { padding: 24px 20px 28px; }
+  .ghost-text--page { font-size: 120px; left: -10px; }
+  .work-page-head { padding-top: 40px; gap: 16px; }
+  .work-page-head .back-btn { width: 48px; height: 48px; }
+  .work-page-head .back-btn svg { width: 20px; height: 20px; }
+  .work-page-hero h1 { font-size: 64px; }
+
+  /* Filters: one row that scrolls sideways */
+  .work-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 20px 4px;
+    margin-bottom: 24px;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+  .work-filters::-webkit-scrollbar { display: none; }
+  .work-filters .tag-pill { flex-shrink: 0; }
+
+  /* Cards: 2 compact columns */
+  .work-cards-grid { padding: 0 12px 48px; gap: 12px; }
+  .work-small-card { height: 156px; }
+  .work-card-info { top: 12px; left: 12px; right: 12px; }
+  .work-card-info h3 { font-size: 16px; line-height: 20px; letter-spacing: -0.3px; }
+  .work-card-info p { font-size: 12px; line-height: 18px; }
+  .work-small-card .hover-btn { display: none; }
+}
+
+/* Footer bar on phones: two short centered lines */
+@media (max-width: 640px) {
+  .bar-footer {
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 20px;
+    text-align: center;
+  }
+  .bar-footer a { white-space: nowrap; }
+}
+
+/* Header on small phones: socials no longer push past the edge */
+@media (max-width: 480px) {
+  .site-header { padding: 0 16px; }
+  .header-logo img { width: 48px; height: 48px; }
+  .header-mobile-btn { margin-left: 10px; margin-right: auto; }
+  .header-social { gap: 0; }
+  .social-icon { min-width: 36px; }
 }

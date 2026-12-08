@@ -1,0 +1,10 @@
+{
+  "_readme": "Full image gallery per Dribbble shot, in order. The Dribbble API only returns the main image, so shots with several images are listed here by hand (shot number from the URL: dribbble.com/shots/<number>-...). To get the URLs: open the shot, right-click each image > Copy image address. Used by js/dribbble-single.js; videos from the API are kept after these images.",
+
+  "26340616": [
+    "https://cdn.dribbble.com/userupload/44307759/file/adadc78944ac442a4d3c1db5a6297f80.png?resize=1600x",
+    "https://cdn.dribbble.com/userupload/44307761/file/2d29dd6f9ceac629487618e3f0fd13fc.png?resize=1600x",
+    "https://cdn.dribbble.com/userupload/44307762/file/3ed9277df328018147de240182fe71e4.png?resize=1600x",
+    "https://cdn.dribbble.com/userupload/44307760/file/67c7fe9d46db74b9a4e6bdf4b0a099d4.png?resize=1600x"
+  ]
+}

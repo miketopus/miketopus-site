@@ -1390,6 +1390,19 @@ button { cursor: pointer; border: none; background: none; }
   height: 100%;
   object-fit: cover;
 }
+/* Dribbble shots (js/dribbble-single.js): whole image at its own ratio, like Dribbble */
+.single-img-wrap--shot { height: auto; }
+.single-img-wrap--shot img,
+.single-img-wrap--shot video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+/* While the shot loads, hide the sample content of single.html */
+.is-loading-shot .single-hero,
+.is-loading-shot .single-images,
+.is-loading-shot .single-related { visibility: hidden; }
 
 /* Related section */
 .single-related {

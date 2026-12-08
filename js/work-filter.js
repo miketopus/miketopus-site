@@ -1,12 +1,13 @@
 (function () {
   const filters = document.querySelectorAll('.work-filters .tag-pill');
-  const cards   = Array.from(document.querySelectorAll('.work-cards-grid work-card'));
+  // Read the cards on every click: js/dribbble-shots.js may rebuild the grid
+  const getCards = () => Array.from(document.querySelectorAll('.work-cards-grid work-card'));
   const pending = new WeakMap(); // track per-card hide timeouts
 
   function applyFilter(active) {
     let idx = 0;
 
-    cards.forEach(card => {
+    getCards().forEach(card => {
       const match = active === 'all' || card.getAttribute('category') === active;
 
       // Cancel any in-flight hide timeout for this card

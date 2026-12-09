@@ -1,6 +1,8 @@
 // single.html?shot=<id> — fills the project page with a Dribbble shot:
 // title, category, description, media (image / GIF / video) and 4 related
 // shots. Needs js/dribbble-shots.js (window.dribbble) loaded first.
+// The API only returns a shot's main image: extra images for multi-image
+// shots are listed by hand in data/shot-gallery.json.
 // Without ?shot= or if the API fails, the static content stays.
 (function () {
   const id = new URLSearchParams(location.search).get('shot');
@@ -53,6 +55,15 @@
     return wrap;
   }
 
+  // Images listed in data/shot-gallery.json replace the API's main image;
+  // videos from the API are kept after them.
+  function withGallery(s, gallery) {
+    const urls = gallery && gallery[String(s.id)];
+    if (!Array.isArray(urls) || !urls.length) return s;
+    const videos = (s.media || []).filter(m => m.type === 'video');
+    return { ...s, media: [...urls.map(url => ({ type: 'image', url })), ...videos] };
+  }
+
   function renderShot(s) {
     const cat = window.dribbble.category(s.tags);
     document.title = `${s.title} — miketopus`;
@@ -90,8 +101,13 @@
   }
 
   document.documentElement.classList.add('is-loading-shot');
-  window.dribbble.shot(id)
-    .then(s => {
+  const gallery = fetch('data/shot-gallery.json')
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null);
+
+  Promise.all([window.dribbble.shot(id), gallery])
+    .then(([shot, g]) => {
+      const s = withGallery(shot, g);
       const cat = renderShot(s);
       return window.dribbble.list().then(list => renderRelated(list, s.id, cat)).catch(() => {});
     })

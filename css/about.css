@@ -423,7 +423,7 @@
   transition: clip-path 0.28s ease, opacity 0.12s ease 0.1s;
   pointer-events: none;
 }
-a.ab-client:hover .ab-pb,
+.ab-client:hover .ab-pb,
 a.ab-client:focus-visible .ab-pb { opacity: 0; }
 a.ab-client:hover .ab-client-ext,
 a.ab-client:focus-visible .ab-client-ext { opacity: 1; clip-path: inset(0 0 0 0); }

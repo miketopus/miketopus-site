@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — miketopus</title>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/about.css?v=4">
   <script src="js/components/site-header.js" defer></script>
   <script src="js/components/footer-space.js" data-footer-space defer></script>
   <script>document.documentElement.classList.add('ab-js')</script>
   <script src="js/about-reveal.js" defer></script>
-  <script src="js/unsplash-lens.js" defer></script>
+  <script src="js/name-scramble.js?v=2" defer></script>
+  <script src="js/unsplash-lens.js?v=2" defer></script>
 </head>
 <!-- Figma: about · brutal (2496:5572). La versión anterior está en about-v1.html -->
 <body class="page-about-brutal">
@@ -25,14 +26,13 @@
         <p class="ab-meta-cell ab-meta-cell--first">[ ABOUT ]</p>
         <p class="ab-meta-cell">MIGUEL ANGEL AVILA</p>
         <p class="ab-meta-cell ab-meta-cell--mid">BOGOTÁ, CO</p>
-        <p class="ab-meta-cell ab-meta-cell--mid ab-meta-cell--right">12+ YEARS</p>
+        <p class="ab-meta-cell ab-meta-cell--mid ab-meta-cell--right">12+ YEARS OF EXPERIENCE</p>
         <p class="ab-meta-cell ab-meta-cell--last"><span class="ab-dot" aria-hidden="true"></span>AVAILABLE FOR FREELANCE</p>
       </div>
 
       <div class="ab-name">
-        <h1 id="ab-title" class="ab-name-title" aria-label="miketopus">
-          <span class="ab-name-mike" aria-hidden="true">Mike<span class="ab-pb" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
-          <span class="ab-name-topus" aria-hidden="true">topus<span class="ab-pb" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+        <h1 id="ab-title" class="ab-name-title" aria-label="Miketopus">
+          <span class="ab-name-word" aria-hidden="true"><span class="ab-name-text" data-scramble>Miketopus</span></span>
         </h1>
         <div class="ab-invader mkf-walker" data-invader-walk=".ab-name" aria-hidden="true"></div>
       </div>
@@ -128,7 +128,7 @@
     <section class="ab-clients" aria-labelledby="ab-clients">
       <h2 id="ab-clients" class="ab-label">[ 04 ] — WORKED WITH</h2>
       <p class="ab-clients-intro">I have had the opportunity to<br>work for:</p>
-      <p class="ab-clients-list">Rappi <i>/</i> RappiPay <i>/</i> Flowy <i>/</i> Color2 <i>/</i> WWF <i>/</i> Giraffe <i>/</i> IconShock <i>/</i> Bacánika</p>
+      <p class="ab-clients-list"><a class="ab-client" href="https://www.rappi.com" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">Rappi</span></a> <i>/</i> <span class="ab-client"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">RappiPay</span></span> <i>/</i> <span class="ab-client"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">Flowy</span></span> <i>/</i> <a class="ab-client" href="https://coloralcuadrado.com/" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">Color2</span></a> <i>/</i> <a class="ab-client" href="https://www.wwf.org.co" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">WWF</span></a> <i>/</i> <a class="ab-client" href="https://giraffeideas.com" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">Giraffe</span></a> <i>/</i> <a class="ab-client" href="https://www.iconshock.com" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">IconShock</span></a> <i>/</i> <a class="ab-client" href="https://www.bacanika.com" target="_blank" rel="noopener noreferrer"><span class="ab-client-word" data-scramble data-scramble-on=".ab-client" data-scramble-intro="off">Bacánika</span></a></p>
     </section>
 
     <!-- ─── 05 · Through the lens ─────────────────────────────── -->
@@ -141,7 +141,10 @@
             <span class="ab-lens-big">THE LENS</span>
           </h2>
         </div>
-        <a class="ab-lens-link" href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer">unsplash.com/@miketopus →</a>
+        <div class="ab-lens-meta">
+          <p class="ab-lens-stats" data-unsplash-stats hidden></p>
+          <a class="ab-lens-link" href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer">unsplash.com/@miketopus →</a>
+        </div>
       </div>
       <div class="ab-lens-strip">
         <a class="ab-slot" data-unsplash-slot href="https://unsplash.com/es/fotos/u4kygXwr8_k" target="_blank" rel="noopener noreferrer" aria-label="Coral texture in the sea of San Andrés, Colombia — on Unsplash"><img src="https://images.unsplash.com/photo-1658978103644-6f5da2684726?w=1200&amp;q=80&amp;fm=jpg&amp;fit=max" alt="Coral texture in the sea of San Andrés, Colombia" loading="lazy"></a>
@@ -159,8 +162,13 @@
       <div class="ab-xp-col">
         <h2 class="ab-label ab-label--head">[ 06 ] — EXPERIENCE</h2>
         <ul class="ab-jobs">
-          <li class="ab-job"><span class="ab-job-co">Rappi</span><span class="ab-job-role">Product Designer Lead · Illustrator Lead · 3D Lead</span><span class="ab-job-date">24’ — Now</span></li>
-          <li class="ab-job"><span class="ab-job-co">Wall Space</span><span class="ab-job-role">Design studio, Bogotá</span><span class="ab-job-date">Now</span></li>
+          <li class="ab-job"><span class="ab-job-co"><img class="ab-job-logo" src="assets/logos/_logo-rappi.png" alt="" loading="lazy"><span>Rappi</span></span><span class="ab-job-role">Product Designer Lead · Illustrator Lead · 3D Lead</span><span class="ab-job-date">2024 — Now</span></li>
+          <li class="ab-job"><span class="ab-job-co"><span class="ab-job-logo ab-job-logo--ws" aria-hidden="true"><img src="assets/about/ws-logo-iso.svg" alt=""></span><span>Wall Space</span></span><span class="ab-job-role">Design studio, Bogotá</span><span class="ab-job-date">2025 — Now</span></li>
+          <li class="ab-job"><span class="ab-job-co"><span class="ab-job-logo ab-job-logo--mono" aria-hidden="true">IT</span><span>InvadersThemes</span></span><span class="ab-job-role">Co Founder · UI Designer</span><span class="ab-job-date">2013 — Now</span></li>
+          <li class="ab-job"><span class="ab-job-co"><img class="ab-job-logo" src="assets/logos/_logo-color-2.png" alt="" loading="lazy"><span>Color al Cuadrado</span></span><span class="ab-job-role">Web Director · UI Designer · Illustrator</span><span class="ab-job-date">2015 — 2018</span></li>
+          <li class="ab-job"><span class="ab-job-co"><span class="ab-job-logo ab-job-logo--mono" aria-hidden="true">S</span><span>Siancore</span></span><span class="ab-job-role">Co Founder · UI/UX Designer · Illustrator</span><span class="ab-job-date">2012 — 2017</span></li>
+          <li class="ab-job"><span class="ab-job-co"><img class="ab-job-logo" src="assets/logos/_logo-giraffe.png" alt="" loading="lazy"><span>Giraffe</span></span><span class="ab-job-role">UI Designer · Illustrator</span><span class="ab-job-date">2013 — 2015</span></li>
+          <li class="ab-job"><span class="ab-job-co"><img class="ab-job-logo" src="assets/logos/_logo-iconshock.png" alt="" loading="lazy"><span>Iconshock</span></span><span class="ab-job-role">UI Designer · Illustrator</span><span class="ab-job-date">2011 — 2014</span></li>
         </ul>
       </div>
       <div class="ab-tools">

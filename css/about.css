@@ -100,73 +100,25 @@
   position: relative;
   height: calc(460 * var(--u));
 }
-.ab-name-title { position: relative; z-index: 1; font-weight: 400; }   /* el nombre y sus capas de blur, debajo del invader */
-.ab-name-mike,
-.ab-name-topus {
+.ab-name-title { position: relative; z-index: 1; font-weight: 400; }   /* el nombre, debajo del invader */
+/* "Miketopus" en una línea (Figma 2496:5653), centrado en el hero.
+   Se centra con transform: el `translate` lo usa la cascada de entrada. */
+.ab-name-word {
   position: absolute;
+  left: 50%;
+  top: calc(49 * var(--u));
+  transform: translateX(-50%);
   font-family: var(--font-head);
+  font-size: calc(297 * var(--u));
+  line-height: calc(298 * var(--u));
+  letter-spacing: -0.09em;
   color: var(--text-strong);
   white-space: nowrap;
 }
-.ab-name-mike {
-  left: 0;
-  top: calc(81 * var(--u));
-  font-size: calc(372 * var(--u));
-  line-height: calc(298 * var(--u));
-  letter-spacing: -0.09em;
-}
-.ab-name-topus {
-  right: calc(1 * var(--u));       /* en Figma el borde derecho cae en x 1359 */
-  top: calc(248 * var(--u));
-  font-size: calc(183 * var(--u));
-  line-height: calc(90 * var(--u));
-  letter-spacing: -0.07em;
-}
-
-/* Desenfoque progresivo: nítido arriba, borroso abajo.
-   Capas con backdrop-filter que desenfocan lo que tienen detrás,
-   cada una más fuerte y visible en una franja más baja.
-   La caja de capas sobresale de las letras para que el blur no
-   se corte (la "p" de topus baja más allá de su caja de línea).
-   --pb-start / --pb-end: dónde empieza y termina la transición,
-   medido desde el borde superior del texto (en em). */
-.ab-pb {
-  position: absolute;
-  left: -0.12em;
-  right: -0.12em;
-  top: -0.2em;
-  height: 1.25em;
-  pointer-events: none;
-  --pb-s: calc(var(--pb-start) + 0.2em);           /* pasado a coordenadas de la caja */
-  --pb-d: calc((var(--pb-end) - var(--pb-start)) / 4);
-}
-.ab-pb > i { position: absolute; inset: 0; }
-.ab-pb > i:nth-child(1) {
-  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.15));
-  backdrop-filter: blur(calc(var(--pb-blur) * 0.15));
-  --m: linear-gradient(to bottom, transparent var(--pb-s), #000 calc(var(--pb-s) + var(--pb-d)), #000 calc(var(--pb-s) + 2 * var(--pb-d)), transparent calc(var(--pb-s) + 3 * var(--pb-d)));
-}
-.ab-pb > i:nth-child(2) {
-  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.35));
-  backdrop-filter: blur(calc(var(--pb-blur) * 0.35));
-  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + var(--pb-d)), #000 calc(var(--pb-s) + 2 * var(--pb-d)), #000 calc(var(--pb-s) + 3 * var(--pb-d)), transparent calc(var(--pb-s) + 4 * var(--pb-d)));
-}
-.ab-pb > i:nth-child(3) {
-  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.65));
-  backdrop-filter: blur(calc(var(--pb-blur) * 0.65));
-  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + 2 * var(--pb-d)), #000 calc(var(--pb-s) + 3 * var(--pb-d)));
-}
-.ab-pb > i:nth-child(4) {
-  -webkit-backdrop-filter: blur(var(--pb-blur));
-  backdrop-filter: blur(var(--pb-blur));
-  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + 3 * var(--pb-d)), #000 calc(var(--pb-s) + 4 * var(--pb-d)));
-}
-.ab-pb > i { -webkit-mask-image: var(--m); mask-image: var(--m); }
-
-/* Medidas de cada palabra (Archivo Black): Mike va de 0 a 0.75em;
-   en topus el cuerpo de las letras va de ~0.05em a la línea base (~0.58em). */
-.ab-name-mike  { --pb-start: 0.3em;  --pb-end: 0.78em; --pb-blur: calc(12 * var(--u)); }
-.ab-name-topus { --pb-start: 0.12em; --pb-end: 0.62em; --pb-blur: calc(8 * var(--u)); }
+/* Efecto "hacker" (js/name-scramble.js): cada letra va en su caja de
+   ancho fijo para que las letras al azar no muevan la palabra. */
+.ab-name-text { display: inline-block; cursor: default; }
+.ab-name-text > span { display: inline-block; text-align: center; }
 
 /* Invader que camina en su sitio (Figma 2507:6115). El sprite y la
    animación son los del footer (js/components/footer-space.js). */
@@ -283,6 +235,11 @@
   background-clip: text;
   white-space: nowrap;
   line-height: normal;
+  /* background-clip: text solo pinta dentro de la caja, y las letras con
+     tracking negativo se salen de ella: holgura con padding y margen negativo
+     para que el degradado no corte los bordes de la "t". */
+  padding: 0.15em 0.2em;
+  margin: -0.15em -0.2em;
 }
 .ab-tattoo-word {
   left: calc(131 * var(--u));
@@ -341,7 +298,16 @@
   color: var(--text-strong);
   white-space: nowrap;
 }
-.ab-tattoo-soon img { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.ab-tattoo-soon img {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  animation: ab-star-shine 2.4s ease-in-out infinite;
+}
+/* La estrella titila: crece y suelta un brillo blanco-azul */
+@keyframes ab-star-shine {
+  0%, 100% { transform: scale(0.85);  filter: drop-shadow(0 0 2px #ffffff80); opacity: 0.85; }
+  50%      { transform: scale(1.25); filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #8ac7ff); opacity: 1; }
+}
 
 /* ─── 02 · Disciplines ───────────────────────────────────── */
 .ab-rows { list-style: none; }
@@ -396,6 +362,13 @@
   color: var(--text-strong);
 }
 .ab-clients-list i { font-style: normal; color: var(--ab-faint); }
+/* Hover: la palabra hace el efecto "hacker" del nombre (js/name-scramble.js).
+   Las que tienen sitio son links que abren en otra pestaña. */
+.ab-client { display: inline-block; cursor: default; color: inherit; text-decoration: none; }
+a.ab-client { cursor: pointer; transition: color 0.2s ease; }
+a.ab-client:hover, a.ab-client:focus-visible { color: var(--text-accent); }   /* se pinta azul */
+.ab-client-word > span { display: inline-block; text-align: center; }
+.ab-client:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 4px; border-radius: 4px; }
 
 /* ─── 05 · Through the lens ──────────────────────────────── */
 .ab > .ab-lens { padding-left: 0; padding-right: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -426,6 +399,15 @@
   white-space: nowrap;
 }
 .ab-lens-link:hover { color: var(--text-link); }
+/* Vistas y descargas de Unsplash (js/unsplash-lens.js, /api/unsplash-stats) */
+.ab-lens-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ab-lens-stats {
+  font: 600 14px/20px var(--font-mono);
+  letter-spacing: 0.56px;
+  color: var(--text-weak);
+  white-space: nowrap;
+}
+.ab-lens-stats strong { color: var(--text-strong); font-weight: 600; }
 .ab-lens-strip { display: flex; gap: 16px; padding: 0 var(--ab-x); }
 .ab-lens-strip .ab-slot { flex: 1 1 0; min-width: 0; height: 560px; }
 .ab-lens-strip--2 .ab-slot { height: 500px; }
@@ -446,12 +428,25 @@
   border-top: 1px solid var(--ab-border);
 }
 .ab-job-co {
-  width: 240px;
+  width: 340px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
   font: 400 28px/32px var(--font-head);
   letter-spacing: -0.28px;
   color: var(--text-strong);
 }
+/* Logo circular como en las píldoras de clientes (Figma 1232:2494) */
+.ab-job-logo {
+  width: 48px; height: 48px; flex-shrink: 0;
+  border-radius: 1000px; object-fit: cover;
+  background: var(--bg-weak);
+}
+.ab-job-logo--mono, .ab-job-logo--ws { display: grid; place-items: center; }
+.ab-job-logo--mono { font: 600 16px/1 var(--font-mono); letter-spacing: 0; color: var(--text-strong); border: 1px solid var(--ab-border); }
+.ab-job-logo--ws { background: #000; }
+.ab-job-logo--ws img { width: 26px; height: auto; }
 .ab-job-role { flex: 1 1 0; min-width: 0; font: 400 15px/22px var(--font-mono); color: var(--text-weak); }
 .ab-job-date {                     /* tag (Figma 2511:6629) */
   flex-shrink: 0;
@@ -525,6 +520,7 @@
   .ab-now-cell--night { padding: 32px; border-top: 1px solid var(--ab-border); border-left: 1px solid var(--ab-border); }
   .ab-row-note { width: auto; max-width: 40%; }
   .ab-lens-head { flex-direction: column; align-items: flex-start; }
+  .ab-lens-meta { align-items: flex-start; }
   .ab-lens-strip { flex-direction: column; }
   .ab-lens-strip .ab-slot, .ab-lens-strip--2 .ab-slot { height: 80vw; max-height: 560px; }
   .ab-lens-strip--2 .ab-slot--400 { flex-basis: auto; }
@@ -544,7 +540,8 @@
   .ab-now-pair { gap: 12px; }
   .ab-now-pair .ab-slot { height: 280px; }
   .ab-job { flex-wrap: wrap; gap: 4px 16px; }
-  .ab-job-co { width: 100%; font-size: 24px; }
+  .ab-job-co { width: 100%; font-size: 24px; gap: 12px; }
+  .ab-job-logo { width: 40px; height: 40px; }
   .ab-email { font-size: 10.4vw; }
   .ab-socials a { flex-basis: 100%; margin-right: 0; border-left: 1px solid var(--ab-border); }
 }
@@ -571,6 +568,9 @@
     translate 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ab-js .ab-mosaic .ab-reveal.is-in { translate: 0 0; }
+/* Movimiento reducido (p. ej. Windows con "Efectos de animación" apagados):
+   la cascada queda como fundido, sin desplazamiento ni blur. */
 @media (prefers-reduced-motion: reduce) {
-  .ab-js .ab-reveal { opacity: 1; translate: none; filter: var(--ab-rest-filter, none); transition: none; }
+  .ab-js .ab-reveal,
+  .ab-js .ab-mosaic .ab-reveal { translate: none; filter: var(--ab-rest-filter, none); transition: opacity 0.6s ease; }
 }

@@ -521,7 +521,6 @@ ${cells}
     el.dataset.mkfWalk = '1';
     const sel = el.dataset.invaderWalk;
     const area = (sel && el.closest(sel)) || el.parentElement;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { idle(el); return; }
     init(el, area, { keys: false, margin: 0 });
   }
   const walkAll = () => document.querySelectorAll('[data-invader-walk]').forEach(walk);

@@ -4,6 +4,23 @@
 // If the API isn't reachable (e.g. local server without Vercel), the
 // placeholder photos already in the HTML stay as they are.
 (function () {
+  // Total views and downloads (from /api/unsplash-stats), e.g. "12.4M VIEWS · 85K DOWNLOADS".
+  // The line stays hidden if the API isn't reachable.
+  const stats = document.querySelector('[data-unsplash-stats]');
+  if (stats) {
+    const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+    fetch('/api/unsplash-stats')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(s => {
+        if (!s.views && !s.downloads) return;
+        stats.innerHTML =
+          `<strong>${short.format(s.views)}</strong> VIEWS · <strong>${short.format(s.downloads)}</strong> DOWNLOADS`;
+        stats.title = `${s.views.toLocaleString('en')} views · ${s.downloads.toLocaleString('en')} downloads`;
+        stats.hidden = false;
+      })
+      .catch(() => {});
+  }
+
   const slots = Array.from(document.querySelectorAll('[data-unsplash-slot]'));
   if (!slots.length) return;
 

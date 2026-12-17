@@ -5,106 +5,198 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — miketopus</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/about.css">
   <script src="js/components/site-header.js" defer></script>
-  <script src="js/components/site-footer.js" defer></script>
+  <script src="js/components/footer-space.js" data-footer-space defer></script>
+  <script>document.documentElement.classList.add('ab-js')</script>
+  <script src="js/about-reveal.js" defer></script>
+  <script src="js/unsplash-lens.js" defer></script>
 </head>
-<body class="page-about">
+<!-- Figma: about · brutal (2496:5572). La versión anterior está en about-v1.html -->
+<body class="page-about-brutal">
 
   <site-header page="about"></site-header>
 
-  <!-- ─── About Hero ───────────────────────────────────────────── -->
-  <section class="about-hero">
-    <p class="ghost-text about-ghost-text" aria-hidden="true">about</p>
+  <main class="ab">
 
-    <div class="about-hero-content">
-      <h1>I'm Miguel Angel Avila</h1>
-
-      <p class="about-role">
-        <span class="text-strong">Product Designer</span>
-        <span> &amp; </span>
-        <span class="text-strong">Illustrator based in Bogotá, Colombia.</span>
-      </p>
-
-      <p class="about-bio">
-        I build interfaces, run <a href="wall-space.html">Wall Space</a> — a tattoo studio in Bogotá — and spend the rest of the time vibe coding weird ideas and shooting with a camera.
-      </p>
-
-      <p class="about-bio">
-        12+ years building digital products and illustrating taught me that constraints are just invitations to think differently. Good design isn't about following rules — it's about knowing which ones to break.
-      </p>
-
-      <div class="about-wallspace-badge">
-        <img src="assets/parche-wSpace.png" alt="Wall Space patch" class="about-parche">
+    <!-- ─── Hero ──────────────────────────────────────────────── -->
+    <section class="ab-hero" aria-labelledby="ab-title">
+      <div class="ab-meta">
+        <p class="ab-meta-cell ab-meta-cell--first">[ ABOUT ]</p>
+        <p class="ab-meta-cell">MIGUEL ANGEL AVILA</p>
+        <p class="ab-meta-cell ab-meta-cell--mid">BOGOTÁ, CO</p>
+        <p class="ab-meta-cell ab-meta-cell--mid ab-meta-cell--right">12+ YEARS</p>
+        <p class="ab-meta-cell ab-meta-cell--last"><span class="ab-dot" aria-hidden="true"></span>AVAILABLE FOR FREELANCE</p>
       </div>
 
-      <p class="about-team-text">
-        Founder &amp; Creative Director of <a href="wall-space.html">Wall Space</a>,
-        a tattoo studio in Bogotá dedicated to design and ink.
-      </p>
-
-      <hr class="about-divider">
-
-      <p class="about-clients-label">I have had the opportunity to work for:</p>
-
-      <div class="about-logos">
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-rappi.png" alt="Rappi" class="logo-pill-img">
-          <span>Rappi</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-rappiPay.png" alt="RappiPay" class="logo-pill-img">
-          <span>RappiPay</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-flowy.png" alt="Flowy" class="logo-pill-img">
-          <span>Flowy</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-color-2.png" alt="Color2" class="logo-pill-img">
-          <span>Color2</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-giraffe.png" alt="Giraffe" class="logo-pill-img">
-          <span>Giraffe</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-iconshock.png" alt="IconShock" class="logo-pill-img">
-          <span>IconShock</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
-        <a class="logo-pill" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="assets/logos/_logo-bacanika.png" alt="Bacánika" class="logo-pill-img">
-          <span>Bacánika</span>
-          <img src="assets/icons/external_link.svg" alt="" class="logo-pill-ext">
-        </a>
+      <div class="ab-name">
+        <h1 id="ab-title" class="ab-name-title" aria-label="miketopus">
+          <span class="ab-name-mike" aria-hidden="true">Mike<span class="ab-pb" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+          <span class="ab-name-topus" aria-hidden="true">topus<span class="ab-pb" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+        </h1>
+        <div class="ab-invader mkf-walker" data-invader-walk=".ab-name" aria-hidden="true"></div>
       </div>
-    </div>
 
-    <div class="about-photo">
-      <img src="assets/photo-about.png" alt="Miguel Angel Avila">
-    </div>
-  </section>
+      <p class="ab-role">Product Designer &amp; Illustrator based in Bogotá, Colombia.</p>
+    </section>
 
-  <hr class="about-bottom-divider">
-
-  <!-- ─── CTA ─────────────────────────────────────────────────── -->
-  <section class="section-new-projects" aria-labelledby="cta-heading-about">
-    <p class="ghost-text ghost-text--np" aria-hidden="true">new projects?</p>
-    <div class="new-projects-content">
-      <div class="np-text-group">
-        <h2 id="cta-heading-about">get in touch</h2>
-        <p>I am available for freelance work, you can say hello via email.</p>
+    <!-- ─── Mosaic ────────────────────────────────────────────── -->
+    <section class="ab-mosaic" aria-label="Photos">
+      <div class="ab-mosaic-col">
+        <figure class="ab-slot ab-slot--fig" data-parallax="0.06" data-reveal-delay="0">
+          <img src="assets/about/fig-01.jpg" alt="Mike standing in front of trees" loading="lazy">
+        </figure>
       </div>
-      <a href="mailto:hello@miketopus.com" class="btn-pill">email</a>
-    </div>
-  </section>
+      <div class="ab-mosaic-col ab-mosaic-col--b" data-parallax="-0.18">
+        <!-- Figma Frame 1585 (2512:7588): captura + camión de Banksy en multiply + invader naranja -->
+        <figure class="ab-slot ab-slot--photo ab-profile" data-reveal-delay="380">
+          <img class="ab-profile-base" src="assets/about/photo-about.jpg" alt="" loading="lazy">
+          <img class="ab-profile-art" src="assets/about/banksy-truck.jpg" alt="" loading="lazy">
+          <img class="ab-profile-invader" src="assets/about/invader-orange.svg" alt="" width="105" height="69">
+        </figure>
+        <figure class="ab-slot ab-slot--sq" data-reveal-delay="560"><img src="assets/about/mosaic-camera.jpg" alt="Mike taking a photo in a round mirror" loading="lazy"></figure>
+      </div>
+      <div class="ab-mosaic-col ab-mosaic-col--c">
+        <figure class="ab-slot ab-slot--weed" data-parallax="0.12" data-reveal-delay="180"><img src="assets/about/mountain-weed.jpg" alt="" loading="lazy"></figure>
+        <figure class="ab-slot ab-slot--43" data-parallax="-0.12" data-reveal-delay="300"><img src="assets/about/mosaic-4x3.jpg" alt="" loading="lazy"></figure>
+      </div>
+    </section>
 
-  <site-footer></site-footer>
+    <!-- ─── 01 · Statement ────────────────────────────────────── -->
+    <section class="ab-statement" aria-labelledby="ab-hello">
+      <p class="ab-label">[ 01 ] — HELLO</p>
+      <div class="ab-statement-col">
+        <h2 id="ab-hello" class="ab-display">I build interfaces, and <span class="is-sub">vibe code weird ideas</span>.</h2>
+        <div class="ab-paragraphs">
+          <p>I build interfaces, <span class="is-strong">run <a href="wall-space.html">Wall Space</a> — a tattoo studio in Bogotá</span> — and spend the rest of the time vibe coding weird ideas and shooting with a camera.</p>
+          <p class="is-strong">12+ years building digital products and illustrating taught me that constraints are just invitations to think differently.<br><br>Good design isn't about following rules<br>— <em>it's about knowing which ones to break</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Wall Space tattoo banner (Figma 2508:6236) ────────── -->
+    <section class="ab-tattoo" aria-label="Wall Space tattoo studio">
+      <div class="ab-tattoo-stage">
+        <div class="ab-tattoo-img"><img src="assets/about/tattoo-banner.jpg" alt="Hands in gloves tattooing" loading="lazy"></div>
+        <p class="ab-tattoo-word">tattoo</p>
+        <p class="ab-tattoo-studio">studio</p>
+        <a class="ab-ws-logo" href="wall-space.html" aria-label="Wall Space">
+          <span class="ab-ws-logo-iso"><img src="assets/about/ws-logo-iso.svg" alt="" width="63.99" height="58.34"></span>
+          <img class="ab-ws-logo-word" src="assets/about/ws-logo-word.svg" alt="" width="77.07" height="42.24">
+        </a>
+        <img class="ab-ws-ring" src="assets/about/ws-ring.svg" alt="" width="368" height="361.419" aria-hidden="true">
+        <p class="ab-tattoo-soon">coming soon <img src="assets/about/star.svg" alt="" width="16" height="16"></p>
+      </div>
+    </section>
+
+    <!-- ─── 02 · Disciplines ──────────────────────────────────── -->
+    <section class="ab-disciplines" aria-labelledby="ab-do">
+      <h2 id="ab-do" class="ab-label ab-label--head">[ 02 ] — WHAT I DO</h2>
+      <ul class="ab-rows">
+        <li class="ab-row"><span class="ab-display">PRODUCT DESIGN</span><span class="ab-row-note">apps, design systems</span></li>
+        <li class="ab-row"><span class="ab-display">ILLUSTRATION</span><span class="ab-row-note">2D, editorial, icons</span></li>
+        <li class="ab-row"><span class="ab-display">3D</span><span class="ab-row-note">clay, glossy, blender</span></li>
+        <li class="ab-row"><span class="ab-display">MOTION</span><span class="ab-row-note">figma motion, loops</span></li>
+        <li class="ab-row"><span class="ab-display">PHOTOGRAPHY</span><span class="ab-row-note">unsplash, street</span></li>
+      </ul>
+    </section>
+
+    <!-- ─── 03 · Right now ────────────────────────────────────── -->
+    <section class="ab-now" aria-labelledby="ab-now">
+      <h2 id="ab-now" class="ab-label">[ 03 ] — RIGHT NOW</h2>
+      <div class="ab-now-cells">
+        <article class="ab-now-cell ab-now-cell--day">
+          <p class="ab-now-kicker">DAY</p>
+          <h3 class="ab-now-title">Product Designer Lead at Rappi</h3>
+          <p class="ab-now-text">Design system, illustration and 3D for the super app of Latin America.</p>
+          <div class="ab-slot ab-now-img"><img src="assets/about/rappi.jpg" alt="Rappi app icon" loading="lazy"></div>
+        </article>
+        <article class="ab-now-cell ab-now-cell--night">
+          <p class="ab-now-kicker">NIGHT</p>
+          <h3 class="ab-now-title">Wall Space, a tattoo studio in Bogotá</h3>
+          <p class="ab-now-text">A studio dedicated to creativity and design.<br>Flash, custom pieces and a lot of coffee.</p>
+          <div class="ab-slot ab-now-img"><img src="assets/about/wall-space.jpg" alt="" loading="lazy"></div>
+          <div class="ab-now-pair">
+            <div class="ab-slot"><img src="assets/about/wall-space-set.jpg" alt="" loading="lazy"></div>
+            <div class="ab-slot"><img src="assets/about/wall-space-code.jpg" alt="" loading="lazy"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ─── 04 · Clients ──────────────────────────────────────── -->
+    <section class="ab-clients" aria-labelledby="ab-clients">
+      <h2 id="ab-clients" class="ab-label">[ 04 ] — WORKED WITH</h2>
+      <p class="ab-clients-intro">I have had the opportunity to<br>work for:</p>
+      <p class="ab-clients-list">Rappi <i>/</i> RappiPay <i>/</i> Flowy <i>/</i> Color2 <i>/</i> WWF <i>/</i> Giraffe <i>/</i> IconShock <i>/</i> Bacánika</p>
+    </section>
+
+    <!-- ─── 05 · Through the lens ─────────────────────────────── -->
+    <section class="ab-lens" aria-labelledby="ab-lens">
+      <div class="ab-lens-head">
+        <div class="ab-lens-titles">
+          <p class="ab-label">[ 05 ] — PHOTOGRAPHY</p>
+          <h2 id="ab-lens" class="ab-lens-title">
+            <span class="ab-display">Through</span>
+            <span class="ab-lens-big">THE LENS</span>
+          </h2>
+        </div>
+        <a class="ab-lens-link" href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer">unsplash.com/@miketopus →</a>
+      </div>
+      <div class="ab-lens-strip">
+        <a class="ab-slot" data-unsplash-slot href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer"><img src="assets/about/lens.jpg" alt="" loading="lazy"></a>
+        <a class="ab-slot" data-unsplash-slot href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer"><img src="assets/about/lens.jpg" alt="" loading="lazy"></a>
+        <a class="ab-slot" data-unsplash-slot href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer"><img src="assets/about/lens.jpg" alt="" loading="lazy"></a>
+      </div>
+      <div class="ab-lens-strip ab-lens-strip--2">
+        <a class="ab-slot" data-unsplash-slot href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer"><img src="assets/about/lens.jpg" alt="" loading="lazy"></a>
+        <a class="ab-slot ab-slot--400" data-unsplash-slot href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer"><img src="assets/about/lens.jpg" alt="" loading="lazy"></a>
+      </div>
+    </section>
+
+    <!-- ─── 06 · Experience + 07 · Toolbox ────────────────────── -->
+    <section class="ab-xp" aria-label="Experience and toolbox">
+      <div class="ab-xp-col">
+        <h2 class="ab-label ab-label--head">[ 06 ] — EXPERIENCE</h2>
+        <ul class="ab-jobs">
+          <li class="ab-job"><span class="ab-job-co">Rappi</span><span class="ab-job-role">Product Designer Lead · Illustrator Lead · 3D Lead</span><span class="ab-job-date">24’ — Now</span></li>
+          <li class="ab-job"><span class="ab-job-co">Wall Space</span><span class="ab-job-role">Design studio, Bogotá</span><span class="ab-job-date">Now</span></li>
+        </ul>
+      </div>
+      <div class="ab-tools">
+        <h2 class="ab-label ab-label--head">[ 07 ] — TOOLBOX</h2>
+        <ul class="ab-tool-list">
+          <li>Figma + Figma Motion</li>
+          <li>Claude code</li>
+          <li>Blender</li>
+          <li>MidJourney + Nano Banana</li>
+          <li>Code (HTML, CSS, JS)</li>
+          <li>Camera + Lightroom</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── 08 · Contact ──────────────────────────────────────── -->
+    <section class="ab-contact" aria-labelledby="ab-say">
+      <h2 id="ab-say" class="ab-label">[ 08 ] — SAY HELLO</h2>
+      <a class="ab-email" href="mailto:hello@miketopus.com">hello@miketopus.com</a>
+      <div class="ab-socials">
+        <a href="https://www.instagram.com/miketopus" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>
+        <a href="https://dribbble.com/miketopus" target="_blank" rel="noopener noreferrer">DRIBBBLE ↗</a>
+        <a href="https://unsplash.com/es/@miketopus" target="_blank" rel="noopener noreferrer">UNSPLASH ↗</a>
+        <a href="https://figma.com/@miketopus" target="_blank" rel="noopener noreferrer">FIGMA ↗</a>
+        <a href="wall-space.html">WALL SPACE ↗</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="bar-footer">
+      <span>All Rights Reserved  ©2024</span>
+      <a href="wall-space.html">Wall Space Store</a>
+    </div>
+  </footer>
 
 </body>
 </html>

@@ -1,0 +1,576 @@
+/* ═══════════════════════════════════════════════════════════
+   About · brutal  (Figma 2496:5572)
+   Página about. La versión anterior vive en about-v1.html con
+   los estilos .page-about de styles.css.
+
+   Fuentes: el Figma usa DotumChe (titulares finos) y Zarathustra
+   ("studio"), que no existen en Google Fonts. Se usan si están
+   instaladas; si no, caen a IBM Plex Sans Condensed Light y a
+   una serif del sistema.
+   ═══════════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;700&family=IBM+Plex+Sans+Condensed:wght@300&display=swap');
+
+.page-about-brutal {
+  --ab-x: 40px;                    /* margen lateral de cada sección */
+  --ab-gap: 200px;                 /* aire entre secciones */
+  --ab-border: #282e3f;            /* colors/border/border */
+  --ab-faint: #20242f;             /* separadores "/" de clientes */
+  --ab-display: 'DotumChe', 'IBM Plex Sans Condensed', sans-serif;
+}
+
+.ab { display: flex; flex-direction: column; }
+.ab > section { padding: var(--ab-gap) var(--ab-x) 0; overflow: clip; }
+
+/* Etiqueta de sección: [ 0N ] — TEXTO */
+.ab-label {
+  font: 600 14px/20px var(--font-mono);
+  letter-spacing: 0.56px;
+  color: var(--text-sub);
+  opacity: 0.6;
+  white-space: nowrap;
+}
+.ab-label--head { padding-bottom: 24px; }
+
+/* Titular fino grande (DotumChe en el Figma) */
+.ab-display {
+  font-family: var(--ab-display);
+  font-weight: 300;
+  font-size: min(116px, 8.06vw);
+  line-height: 0.931;              /* 108 / 116 */
+  letter-spacing: 0.03em;          /* DotumChe en Figma: -0.07em; el fallback condensado necesita +0.03em para cortar las líneas igual */
+  color: var(--text-strong);
+}
+.is-sub    { color: var(--text-sub); }
+.is-strong { color: var(--text-strong); }
+
+/* Imagen recortada a su caja */
+.ab-slot { position: relative; overflow: clip; }
+.ab-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ─── Hero ───────────────────────────────────────────────── */
+.ab > .ab-hero {
+  padding-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  container-type: inline-size;     /* el nombre escala con el ancho: 1u = 1px a 1440 */
+}
+
+.ab-meta { display: flex; }
+.ab-meta-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: -1px;
+  padding: 14px 20px;
+  font: 400 14px/20px var(--font-mono);
+  letter-spacing: 0.56px;
+  color: var(--text-weak);
+  border: 0 solid var(--ab-border);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.ab-meta-cell--first {
+  font-weight: 600;
+  color: rgba(100, 110, 138, 0.6);   /* text-sub al 60 % */
+  border-bottom-width: 0;
+  border-top-width: 1px;
+  border-top-right-radius: 16px;
+}
+.ab-meta-cell--mid   { border-left-width: 1px; }
+.ab-meta-cell--right { border-right-width: 0; }
+.ab-meta-cell--last {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  margin-right: 0;
+  font-weight: 600;
+  color: var(--text-accent);
+  border-width: 1px 0 0 1px;
+  border-radius: 20px 0 100px 0;
+}
+/* Punto doble de "available" (Figma 2511:6625) */
+.ab-dot { position: relative; flex: 0 0 20px; height: 20px; }
+.ab-dot::before,
+.ab-dot::after { content: '●'; position: absolute; font-family: var(--font-mono); font-weight: 600; line-height: 20px; }
+.ab-dot::before { left: calc(50% - 6.4px); top: 0; font-size: 15px; color: var(--text-accent); }
+.ab-dot::after  { left: calc(50% - 3.4px); top: 0.4px; font-size: 8px; color: #8ac7ff; }
+
+.ab-name {
+  --u: calc(100cqw / 1360);
+  position: relative;
+  height: calc(460 * var(--u));
+}
+.ab-name-title { position: relative; z-index: 1; font-weight: 400; }   /* el nombre y sus capas de blur, debajo del invader */
+.ab-name-mike,
+.ab-name-topus {
+  position: absolute;
+  font-family: var(--font-head);
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.ab-name-mike {
+  left: 0;
+  top: calc(81 * var(--u));
+  font-size: calc(372 * var(--u));
+  line-height: calc(298 * var(--u));
+  letter-spacing: -0.09em;
+}
+.ab-name-topus {
+  right: calc(1 * var(--u));       /* en Figma el borde derecho cae en x 1359 */
+  top: calc(248 * var(--u));
+  font-size: calc(183 * var(--u));
+  line-height: calc(90 * var(--u));
+  letter-spacing: -0.07em;
+}
+
+/* Desenfoque progresivo: nítido arriba, borroso abajo.
+   Capas con backdrop-filter que desenfocan lo que tienen detrás,
+   cada una más fuerte y visible en una franja más baja.
+   La caja de capas sobresale de las letras para que el blur no
+   se corte (la "p" de topus baja más allá de su caja de línea).
+   --pb-start / --pb-end: dónde empieza y termina la transición,
+   medido desde el borde superior del texto (en em). */
+.ab-pb {
+  position: absolute;
+  left: -0.12em;
+  right: -0.12em;
+  top: -0.2em;
+  height: 1.25em;
+  pointer-events: none;
+  --pb-s: calc(var(--pb-start) + 0.2em);           /* pasado a coordenadas de la caja */
+  --pb-d: calc((var(--pb-end) - var(--pb-start)) / 4);
+}
+.ab-pb > i { position: absolute; inset: 0; }
+.ab-pb > i:nth-child(1) {
+  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.15));
+  backdrop-filter: blur(calc(var(--pb-blur) * 0.15));
+  --m: linear-gradient(to bottom, transparent var(--pb-s), #000 calc(var(--pb-s) + var(--pb-d)), #000 calc(var(--pb-s) + 2 * var(--pb-d)), transparent calc(var(--pb-s) + 3 * var(--pb-d)));
+}
+.ab-pb > i:nth-child(2) {
+  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.35));
+  backdrop-filter: blur(calc(var(--pb-blur) * 0.35));
+  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + var(--pb-d)), #000 calc(var(--pb-s) + 2 * var(--pb-d)), #000 calc(var(--pb-s) + 3 * var(--pb-d)), transparent calc(var(--pb-s) + 4 * var(--pb-d)));
+}
+.ab-pb > i:nth-child(3) {
+  -webkit-backdrop-filter: blur(calc(var(--pb-blur) * 0.65));
+  backdrop-filter: blur(calc(var(--pb-blur) * 0.65));
+  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + 2 * var(--pb-d)), #000 calc(var(--pb-s) + 3 * var(--pb-d)));
+}
+.ab-pb > i:nth-child(4) {
+  -webkit-backdrop-filter: blur(var(--pb-blur));
+  backdrop-filter: blur(var(--pb-blur));
+  --m: linear-gradient(to bottom, transparent calc(var(--pb-s) + 3 * var(--pb-d)), #000 calc(var(--pb-s) + 4 * var(--pb-d)));
+}
+.ab-pb > i { -webkit-mask-image: var(--m); mask-image: var(--m); }
+
+/* Medidas de cada palabra (Archivo Black): Mike va de 0 a 0.75em;
+   en topus el cuerpo de las letras va de ~0.05em a la línea base (~0.58em). */
+.ab-name-mike  { --pb-start: 0.3em;  --pb-end: 0.78em; --pb-blur: calc(12 * var(--u)); }
+.ab-name-topus { --pb-start: 0.12em; --pb-end: 0.62em; --pb-blur: calc(8 * var(--u)); }
+
+/* Invader que camina en su sitio (Figma 2507:6115). El sprite y la
+   animación son los del footer (js/components/footer-space.js). */
+.ab-invader.mkf-walker {
+  --mkf-step: calc(13.56 * var(--u));
+  --mkf-tile: calc(11.417 * var(--u));
+  --mkf-tile-radius: calc(2.141 * var(--u));
+  --mkf-tile-a: #0084ff;
+  --mkf-tile-b: #3737ee;
+  --mkf-tile-alt-a: #8b5cf6;
+  --mkf-tile-alt-b: #6420ff;
+  --mkf-eye: #ffffff;
+  --mkf-pupil-a: #2b2850;
+  --mkf-pupil-b: #0b0b13;
+  --mkf-tile-shine: inset 0 0.714px 1.427px #ffffff40;
+  left: 0;                         /* la x la pone el JS al caminar (footer-space.js · walk) */
+  top: calc(361 * var(--u));
+  bottom: auto;
+  width: calc(147 * var(--u));
+  height: calc(106.325 * var(--u));
+  z-index: 3;                      /* siempre por encima del nombre y su blur */
+  --ab-rest-filter: drop-shadow(0 1.427px 17.126px #6b4aff8c);
+  filter: var(--ab-rest-filter);
+}
+.ab-invader.mkf-walker[data-frame="1"] .mkf-walker__top,
+.ab-invader.mkf-walker[data-frame="3"] .mkf-walker__top { transform: translateY(calc(2.85 * var(--u))); }
+.ab-invader.mkf-walker[data-frame="1"] .mkf-walker__tentacles,
+.ab-invader.mkf-walker[data-frame="3"] .mkf-walker__tentacles { transform: translateY(calc(1.43 * var(--u))); }
+
+.ab-role {
+  width: 360px;
+  max-width: 100%;
+  font: 400 22px/34px var(--font-mono);
+  color: var(--text-strong);
+}
+
+/* ─── Mosaic ─────────────────────────────────────────────── */
+.ab > .ab-mosaic { overflow: visible; padding-top: 80px; display: flex; gap: 16px; align-items: flex-start; }
+.ab-mosaic-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.ab-mosaic-col--b { padding-top: 160px; }
+.ab-mosaic-col--c { padding-top: 40px; }
+.ab-slot--fig   { height: 700px; }
+.ab-slot--photo { height: 461px; }
+/* Foto compuesta (Figma 2512:7588). Medidas del Figma sobre una caja de 442 px. */
+.ab-profile {
+  background: var(--bg-base);
+  border: 1px solid #5474b81a;
+  box-shadow: 0 52px 68px -24px #00000033;
+}
+.ab-slot > img.ab-profile-base { inset: auto; max-width: none; left: -36.9%; top: 0; width: 169.2%; height: 464px; }
+.ab-slot > img.ab-profile-art {
+  inset: auto; left: -12%; top: -5px; width: 95.9%; height: 318px;
+  mix-blend-mode: multiply;
+}
+.ab-slot > img.ab-profile-invader {
+  inset: auto; top: 48.5px; right: 7.8%;
+  width: 105px; height: 69px; object-fit: fill;
+}
+.ab-slot--sq    { height: 443px; margin-top: 16px; }   /* 32 px de aire con la composición de arriba */
+.ab-slot--weed  { height: 512px; }
+.ab-slot--43    { height: 332px; }
+
+/* ─── 01 · Statement ─────────────────────────────────────── */
+.ab-statement { display: flex; gap: 40px; align-items: flex-start; }
+.ab-statement > .ab-label { width: 320px; flex-shrink: 0; }
+.ab-statement-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 48px; }
+.ab-paragraphs { display: flex; gap: 40px; }
+.ab-paragraphs p {
+  flex: 1 1 0;
+  min-width: 0;
+  font: 400 18px/30px var(--font-mono);
+  color: var(--text-weak);
+}
+.ab-paragraphs p + p { flex: 0 0 480px; padding-top: 128px; }
+.ab-paragraphs a { text-decoration: underline; text-underline-position: from-font; }
+.ab-paragraphs a:hover { color: var(--text-link); }
+.ab-paragraphs em { font-style: italic; }
+
+/* ─── Wall Space tattoo banner (Figma 2508:6236) ────────── */
+.ab > .ab-tattoo {
+  padding-top: 104px;
+  overflow: visible;
+  overflow-x: clip;                /* el anillo "wall space" sale por la derecha y por abajo */
+  container-type: inline-size;
+}
+.ab-tattoo-stage {
+  --u: calc(100cqw / 1360);
+  position: relative;
+  height: calc(361.419 * var(--u));
+}
+.ab-tattoo-img {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(19 * var(--u));
+  height: calc(324 * var(--u));
+  overflow: clip;
+}
+.ab-tattoo-img img {                /* recorte del Figma: la foto es alta y se ve una franja */
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 524.69%;
+  top: -236.13%;
+  max-width: none;
+  object-fit: cover;
+}
+.ab-tattoo-img::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); }
+
+.ab-tattoo-word,
+.ab-tattoo-studio {
+  position: absolute;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  white-space: nowrap;
+  line-height: normal;
+}
+.ab-tattoo-word {
+  left: calc(131 * var(--u));
+  top: calc(167.27 * var(--u));
+  font-family: var(--font-head);
+  font-size: calc(111.044 * var(--u));
+  letter-spacing: calc(-6.9403 * var(--u));
+  background-image: linear-gradient(93.83deg, #fff 20.33%, #999 84.21%);
+}
+.ab-tattoo-studio {
+  left: calc(181.32 * var(--u));
+  top: calc(278.75 * var(--u));
+  font-family: 'Zarathustra', 'Times New Roman', Times, serif;
+  font-size: calc(23.423 * var(--u));
+  letter-spacing: calc(12.1455 * var(--u));
+  text-transform: uppercase;
+  background-image: linear-gradient(120.64deg, #fff 21.12%, #999 94.53%);
+}
+
+/* Logo Wall Space (Figma wallspace-logo 2511:6499) */
+.ab-ws-logo {
+  position: absolute;
+  left: calc(51 * var(--u));
+  top: calc(36 * var(--u));
+  width: calc(189 * var(--u));
+  height: calc(98.953 * var(--u));
+  transition: opacity 0.15s;
+}
+.ab-ws-logo:hover { opacity: 0.8; }
+.ab-ws-logo-iso { position: absolute; inset: 21% calc(47.64% + 52.36% * 0.1767) 20.7% calc(52.36% * 0.1767); }
+.ab-ws-logo-iso img { position: absolute; top: -1.14%; left: 0; width: 100%; height: 101.14%; max-width: none; display: block; }
+.ab-ws-logo-word { position: absolute; left: 46.07%; top: 41.33%; width: 40.78%; height: 42.69%; max-width: none; display: block; }
+
+/* Anillo "wall space" (Figma Union 2511:6575) */
+.ab-ws-ring {
+  position: absolute;
+  right: calc(-56 * var(--u));
+  top: calc(72 * var(--u));
+  width: calc(368 * var(--u));
+  height: calc(361.419 * var(--u));
+  max-width: none;
+  pointer-events: none;
+  transform-origin: 50% 50%;       /* gira sobre su centro con el scroll (js/about-reveal.js) */
+  will-change: rotate;
+}
+
+.ab-tattoo-soon {
+  position: absolute;
+  left: calc(975 * var(--u));
+  top: calc(272 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(13 * var(--u));
+  font: 300 calc(28 * var(--u)) / calc(32 * var(--u)) var(--font-mono);
+  letter-spacing: calc(-1 * var(--u));
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.ab-tattoo-soon img { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+
+/* ─── 02 · Disciplines ───────────────────────────────────── */
+.ab-rows { list-style: none; }
+.ab-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 0;
+  border-top: 1px solid var(--ab-border);
+}
+.ab-row .ab-display { flex: 1 1 0; min-width: 0; }
+.ab-row-note {
+  width: 240px;
+  flex-shrink: 0;
+  font: 400 14px/20px var(--font-mono);
+  letter-spacing: 0.42px;
+  color: var(--text-sub);
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* ─── 03 · Right now ─────────────────────────────────────── */
+.ab-now { display: flex; flex-direction: column; gap: 24px; }
+.ab-now-cells { display: flex; align-items: stretch; }
+.ab-now-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 32px; }
+.ab-now-cell--day {
+  margin-right: -1px;
+  border-top: 1px solid var(--ab-border);
+  border-right: 1px solid var(--ab-border);
+  border-top-right-radius: 48px;
+}
+.ab-now-cell--night { padding-top: 608px; border-bottom-left-radius: 40px; }
+.ab-now-kicker { font: 600 14px/20px var(--font-mono); letter-spacing: 0.56px; color: var(--text-weak); }
+.ab-now-title {
+  font: 400 48px/50px var(--font-head);
+  letter-spacing: -0.96px;
+  color: var(--text-strong);
+}
+.ab-now-text { font: 400 16px/26px var(--font-mono); color: var(--text-weak); }
+.ab-now-img { height: 300px; width: 100%; }
+.ab-now-pair { display: flex; gap: 24px; width: 100%; }
+.ab-now-pair .ab-slot { flex: 1 1 0; min-width: 0; height: 496px; }
+
+/* ─── 04 · Clients ───────────────────────────────────────── */
+.ab-clients { display: flex; flex-direction: column; gap: 32px; }
+.ab-clients-intro { font: 400 18px/30px var(--font-mono); color: var(--text-strong); }
+.ab-clients-list {
+  font-family: var(--font-head);
+  font-size: min(112px, 7.78vw);
+  line-height: 0.929;              /* 104 / 112 */
+  letter-spacing: -0.06em;         /* -6.72px: el render del Figma usa el tracking del párrafo */
+  color: var(--text-strong);
+}
+.ab-clients-list i { font-style: normal; color: var(--ab-faint); }
+
+/* ─── 05 · Through the lens ──────────────────────────────── */
+.ab > .ab-lens { padding-left: 0; padding-right: 0; display: flex; flex-direction: column; gap: 24px; }
+.ab-lens-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--ab-x);
+}
+.ab-lens-titles { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.ab-lens-title { display: flex; flex-direction: column; gap: 16px; font-weight: 400; }
+.ab-lens-title .ab-display { letter-spacing: 0; }
+.ab-lens-big {
+  font-family: var(--font-head);
+  font-size: min(140px, 9.72vw);
+  line-height: 0.886;              /* 124 / 140 */
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.ab-lens-link {
+  font: 600 16px/24px var(--font-mono);
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-position: from-font;
+  white-space: nowrap;
+}
+.ab-lens-link:hover { color: var(--text-link); }
+.ab-lens-strip { display: flex; gap: 16px; padding: 0 var(--ab-x); }
+.ab-lens-strip .ab-slot { flex: 1 1 0; min-width: 0; height: 560px; }
+.ab-lens-strip--2 .ab-slot { height: 500px; }
+.ab-lens-strip--2 .ab-slot--400 { flex: 0 0 400px; }
+.ab-lens-strip a.ab-slot { display: block; background-color: var(--bg-weak); }
+.ab-lens-strip a.ab-slot img { transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.ab-lens-strip a.ab-slot:hover img { scale: 1.04; }
+
+/* ─── 06 · Experience + 07 · Toolbox ─────────────────────── */
+.ab-xp { display: flex; gap: 40px; align-items: flex-start; }
+.ab-xp-col { flex: 1 1 0; min-width: 0; }
+.ab-jobs, .ab-tool-list { list-style: none; }
+.ab-job {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--ab-border);
+}
+.ab-job-co {
+  width: 240px;
+  flex-shrink: 0;
+  font: 400 28px/32px var(--font-head);
+  letter-spacing: -0.28px;
+  color: var(--text-strong);
+}
+.ab-job-role { flex: 1 1 0; min-width: 0; font: 400 15px/22px var(--font-mono); color: var(--text-weak); }
+.ab-job-date {                     /* tag (Figma 2511:6629) */
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--bg-weak);
+  font: 400 15px/22px var(--font-mono);
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.ab-tools { width: 400px; flex-shrink: 0; }
+.ab-tool-list li {
+  padding: 20px 0;
+  border-top: 1px solid var(--ab-border);
+  font: 400 16px/24px var(--font-mono);
+  color: var(--text-strong);
+}
+
+/* ─── 08 · Contact ───────────────────────────────────────── */
+.ab > .ab-contact { padding-bottom: 120px; display: flex; flex-direction: column; gap: 16px; }
+.ab-email {
+  font-family: var(--font-head);
+  font-size: min(120px, 8.33vw);
+  line-height: 0.8;                /* 96 / 120 */
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+  white-space: nowrap;
+  align-self: flex-start;
+  transition: color 0.15s;
+}
+.ab-email:hover { color: var(--text-accent); }
+.ab-socials { display: flex; padding-top: 24px; }
+.ab-socials a {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: -1px;
+  padding: 20px;
+  border: 1px solid var(--ab-border);
+  border-top: 0;
+  font: 600 14px/20px var(--font-mono);
+  letter-spacing: 0.56px;
+  color: var(--text-strong);
+  transition: background 0.15s, color 0.15s;
+}
+.ab-socials a:last-child { margin-right: 0; }
+.ab-socials a:hover { background: var(--bg-weak); color: var(--text-accent); }
+
+/* ─── Responsive (no está en el Figma: solo hay desktop) ─── */
+@media (max-width: 1100px) {
+  .page-about-brutal { --ab-gap: 140px; }
+  .ab-statement > .ab-label { width: 160px; }
+  .ab-now-cell--night { padding-top: 32px; }
+  .ab-tools { width: 320px; }
+}
+
+@media (max-width: 900px) {
+  .page-about-brutal { --ab-x: 24px; --ab-gap: 112px; }
+  .ab-meta { flex-wrap: wrap; }
+  .ab-meta-cell { flex-basis: 50%; }
+  .ab-meta-cell--last { flex-basis: 100%; border-radius: 20px 0 40px 0; }
+  .ab > .ab-mosaic { flex-direction: column; }
+  .ab-mosaic-col { width: 100%; }
+  .ab-mosaic-col--b, .ab-mosaic-col--c { padding-top: 0; }
+  .ab-slot--fig { height: 120vw; max-height: 700px; }
+  .ab-statement, .ab-paragraphs, .ab-xp { flex-direction: column; gap: 24px; }
+  .ab-statement > .ab-label { width: auto; }
+  .ab-paragraphs p + p { flex: 1 1 auto; padding-top: 0; }
+  .ab-statement-col { width: 100%; gap: 32px; }
+  .ab-now-cells { flex-direction: column; gap: 24px; }
+  .ab-now-cell--day { margin-right: 0; }
+  .ab-now-cell--night { padding: 32px; border-top: 1px solid var(--ab-border); border-left: 1px solid var(--ab-border); }
+  .ab-row-note { width: auto; max-width: 40%; }
+  .ab-lens-head { flex-direction: column; align-items: flex-start; }
+  .ab-lens-strip { flex-direction: column; }
+  .ab-lens-strip .ab-slot, .ab-lens-strip--2 .ab-slot { height: 80vw; max-height: 560px; }
+  .ab-lens-strip--2 .ab-slot--400 { flex-basis: auto; }
+  .ab-xp-col, .ab-tools { width: 100%; }
+  .ab-socials { flex-wrap: wrap; }
+  .ab-socials a { flex-basis: 50%; }
+}
+
+@media (max-width: 640px) {
+  .page-about-brutal { --ab-x: 16px; --ab-gap: 88px; }
+  .ab-display { font-size: 13vw; }
+  .ab-row { flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 0; }
+  .ab-row-note { max-width: none; text-align: left; }
+  .ab-now-cell { padding: 24px; }
+  .ab-now-title { font-size: 32px; line-height: 36px; }
+  .ab-now-img { height: 220px; }
+  .ab-now-pair { gap: 12px; }
+  .ab-now-pair .ab-slot { height: 280px; }
+  .ab-job { flex-wrap: wrap; gap: 4px 16px; }
+  .ab-job-co { width: 100%; font-size: 24px; }
+  .ab-email { font-size: 10.4vw; }
+  .ab-socials a { flex-basis: 100%; margin-right: 0; border-left: 1px solid var(--ab-border); }
+}
+
+/* ─── Cascada de entrada (js/about-reveal.js) ─────────────────── */
+.ab-js .ab-reveal {
+  opacity: 0;
+  translate: 0 28px;
+  filter: blur(6px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ab-js .ab-reveal.is-in { opacity: 1; translate: 0 0; filter: var(--ab-rest-filter, none); }
+
+/* Fotos del mosaico: suben desde más abajo, cada una a su tiempo (data-reveal-delay),
+   y pueden montarse sobre lo que tengan alrededor mientras suben. */
+.ab-js .ab-mosaic .ab-reveal {
+  translate: 0 220px;
+  filter: none;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ab-js .ab-mosaic .ab-reveal.is-in { translate: 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ab-js .ab-reveal { opacity: 1; translate: none; filter: var(--ab-rest-filter, none); transition: none; }
+}

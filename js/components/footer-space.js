@@ -83,7 +83,8 @@
     rows.forEach((row, r) => {
       [...row].forEach((c, x) => {
         if (c === '.') return;
-        html += `<i class="mkf-tile${CLASS[c]}" style="left:${(x * STEP).toFixed(2)}px;top:${((y0 + r) * STEP).toFixed(2)}px"></i>`;
+        // posición en pasos de --mkf-step: el mismo sprite sirve a cualquier tamaño (footer, hero del about)
+        html += `<i class="mkf-tile${CLASS[c]}" style="left:calc(var(--mkf-step, ${STEP}px) * ${x});top:calc(var(--mkf-step, ${STEP}px) * ${y0 + r})"></i>`;
       });
     });
     return html;
@@ -101,13 +102,16 @@
     el.dataset.face = '0';
   }
 
-  function init(el) {
+  // area: el contenedor por el que camina (por defecto, el footer).
+  // keys: si la barra espaciadora lo hace saltar (solo el del footer).
+  function init(el, area, opts) {
     build(el);
-    const footer = el.closest('.footer-space');
+    const footer = area || el.closest('.footer-space');
+    const keys = !opts || opts.keys !== false;
 
     const SPEED = 42;          // px por segundo
     const FRAME_MS = 240;      // un paso del ciclo (igual que typ-invader.js)
-    const MARGIN = 24;
+    const MARGIN = opts && opts.margin != null ? opts.margin : 24;
     let x = 0, dir = 1, frame = 0, frameT = 0, last = 0;
     let pauseUntil = 0, nextPause = 0, running = false, raf = 0;
 
@@ -197,7 +201,7 @@
     }
     el.addEventListener('animationend', () => el.classList.remove('is-jump'));
 
-    addEventListener('keydown', e => {
+    if (keys) addEventListener('keydown', e => {
       if (e.code !== 'Space' && e.key !== ' ') return;
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
@@ -479,7 +483,51 @@ ${cells}
   }
   const mountAll = () => document.querySelectorAll('.footer-space').forEach(mount);
 
+  /* ── Invader que camina en su sitio ──────────────────────────
+     El mismo sprite del footer, sin desplazarse: solo da pasos,
+     parpadea y salta con clic. Lo usa el hero del about (Figma
+     2507:6115, interacción "after delay → change to" entre pasos).
+     Monta cualquier [data-invader-idle]. */
+  function idle(el) {
+    if (el.dataset.mkfIdle) return;
+    el.dataset.mkfIdle = '1';
+    build(el);
+    let frame = 0, timer = 0;
+    const step = () => { frame = (frame + 1) % LEGS.length; el.dataset.frame = String(frame); };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      new IntersectionObserver(([e]) => {
+        clearInterval(timer);
+        if (e.isIntersecting) timer = setInterval(step, 240);
+      }).observe(el);
+    }
+    (function blink() {
+      setTimeout(() => {
+        el.classList.add('is-blink');
+        setTimeout(() => { el.classList.remove('is-blink'); blink(); }, 130);
+      }, 2200 + Math.random() * 3800);
+    })();
+    el.addEventListener('click', () => { el.classList.remove('is-jump'); void el.offsetWidth; el.classList.add('is-jump'); });
+    el.addEventListener('animationend', () => el.classList.remove('is-jump'));
+  }
+  const idleAll = () => document.querySelectorAll('[data-invader-idle]').forEach(idle);
+
+  /* ── Invader que cruza su contenedor ─────────────────────────
+     Igual al del footer, pero camina dentro del elemento que diga
+     data-invader-walk (un selector; por defecto, su padre). Lo usa
+     el hero del about. El salto es solo con clic. */
+  function walk(el) {
+    if (el.dataset.mkfWalk) return;
+    el.dataset.mkfWalk = '1';
+    const sel = el.dataset.invaderWalk;
+    const area = (sel && el.closest(sel)) || el.parentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { idle(el); return; }
+    init(el, area, { keys: false, margin: 0 });
+  }
+  const walkAll = () => document.querySelectorAll('[data-invader-walk]').forEach(walk);
+
   // <site-footer> puede renderizarse antes o después: se expone mount() y se monta todo al cargar
-  window.FooterSpace = { mount, mountAll };
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', mountAll) : mountAll();
+  window.FooterSpace = { mount, mountAll, idle, walk };
+  const boot = () => { mountAll(); idleAll(); walkAll(); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

@@ -2,7 +2,7 @@
 // If the API isn't reachable (e.g. local server without Vercel), the
 // placeholder cards already in the HTML stay as they are.
 //
-// · index-home.html: fills the 5 cards of the work section in order.
+// · index.html: fills the 5 cards of the work section in order.
 // · work.html: rebuilds the grid with every shot; the filter pills keep
 //   working because each card gets the category of its first matching tag.
 // · Each card opens single.html?shot=<id> (see js/dribbble-single.js).

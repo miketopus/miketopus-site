@@ -3,64 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>miketopus — Coming Soon</title>
+  <title>miketopus — Product Designer</title>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/coming-soon.css">
+  <script src="js/components/site-header.js" defer></script>
+  <script src="js/components/work-card.js" defer></script>
+  <script src="js/dribbble-shots.js" defer></script>
+  <script src="js/anim.js" defer></script>
+  <script src="js/components/footer-space.js" data-footer-space defer></script>
 </head>
-<body class="page-coming-soon">
+<body class="page-home">
 
-  <!-- ─── Header text ──────────────────────────────────────────── -->
-  <div class="cs-header">
-    <p class="cs-commit">commit: "init —— redesigning how I show up online"</p>
-    <p class="cs-sub">// author: miketopus · branch: main · status: rebuilding from scratch</p>
+  <site-header page=""></site-header>
+
+  <!-- ─── Hero ────────────────────────────────────────────────── -->
+  <section class="section-hero">
+    <div class="hero-blobs" aria-hidden="true">
+    <div class="hero-blob hero-blob--purple"></div>
+    <div class="hero-blob hero-blob--blue"></div>
   </div>
-
-  <!-- ─── Content: twitch preview + subscribe form ─────────────── -->
-  <main class="cs-content">
-    <img class="cs-preview" src="assets/broadcast/preview-twitch.jpg" alt="Desk setup lit in purple and orange, with the miketopus site on the monitor">
-
-    <div class="cs-form">
-      <h1 class="cs-form-title">// Subscribe<br>to the broadcast on Twitch</h1>
-
-      <p class="cs-broadcast">miketopus broadcasting on <span class="cs-when"><span class="cs-bracket">[</span>12·11·2026<span class="cs-bracket">]</span> on <a class="cs-twitch" href="https://www.twitch.tv/miketopu5" target="_blank" rel="noopener noreferrer">Twitch</a>.</span></p>
-
-      <form class="cs-field" action="typ.html" novalidate>
-        <input class="cs-input" type="email" name="email" placeholder="[tu@email.com]" aria-label="Email" autocomplete="email" required>
-        <button class="cs-send" type="submit">send</button>
-      </form>
-
-      <div class="cs-perk">
-        <div class="cs-artboards" aria-hidden="true">
-          <img class="is-back"  src="assets/broadcast/wallpaper-1.jpg" alt="">
-          <img class="is-mid"   src="assets/broadcast/wallpaper-2.jpg" alt="">
-          <img class="is-front" src="assets/broadcast/wallpaper-3.jpg" alt="">
-        </div>
-        <div class="cs-perk-text">
-          <p class="cs-perk-title">3 wallpapers. Hand-illustrated.</p>
-          <p class="cs-perk-sub">For the first few customers only.</p>
-        </div>
+    <div class="hero-title">
+      <div class="hero-line-wrap">
+        <h1 class="hero-anim">hello</h1>
+      </div>
+      <div class="hero-line-wrap">
+        <p class="hero-anim">I design interfaces people enjoy, build side projects that just feel right, train my dog, <br>and frame the world one shot at a time.</p>
       </div>
     </div>
-  </main>
+  </section>
+
+  <!-- ─── Work Section ─────────────────────────────────────────── -->
+  <section class="section-work" aria-labelledby="work-heading">
+    <p class="ghost-text ghost-text--work" aria-hidden="true">the space</p>
+
+    <div class="section-header">
+      <h2 id="work-heading" data-anim data-anim-delay="0">work</h2>
+      <a href="work.html" class="btn-pill" data-anim data-anim-delay="120">view more</a>
+    </div>
+
+    <div class="work-grid">
+
+      <work-card
+        data-anim data-anim-delay="80"
+        variant="big"
+        src="assets/banksy-asset.jpg"
+        title="Name project"
+        category="icons"
+        href="single.html"
+      ></work-card>
+
+      <div class="small-cards-grid">
+        <work-card
+          data-anim data-anim-delay="160"
+          src="assets/banksy-asset.jpg"
+          title="Name project"
+          category="design"
+          href="single.html"
+        ></work-card>
+
+        <work-card
+          data-anim data-anim-delay="240"
+          src="assets/banksy-asset.jpg"
+          title="Name project"
+          category="design"
+          href="single.html"
+        ></work-card>
+
+        <work-card
+          data-anim data-anim-delay="320"
+          src="assets/banksy-asset.jpg"
+          title="Name project"
+          category="design"
+          href="single.html"
+        ></work-card>
+
+        <work-card
+          data-anim data-anim-delay="400"
+          src="assets/banksy-asset.jpg"
+          title="Name project"
+          category="3D — Freebie"
+          href="single.html"
+        ></work-card>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── New Projects CTA ─────────────────────────────────────── -->
+  <section class="section-new-projects" aria-labelledby="cta-heading">
+    <p class="ghost-text ghost-text--np" aria-hidden="true">new projects?</p>
+    <div class="new-projects-content">
+      <div class="np-text-group">
+        <h2 id="cta-heading" data-anim data-anim-delay="0">get in touch</h2>
+        <p data-anim data-anim-delay="120">I am available for freelance work, you can say hello via email.</p>
+      </div>
+      <a href="mailto:hello@miketopus.com" class="btn-pill" data-anim data-anim-delay="220">email</a>
+    </div>
+  </section>
 
   <!-- ─── Footer ──────────────────────────────────────────────── -->
   <footer class="site-footer">
-    <!-- data-secret-href: 3 toques seguidos al invader que camina llevan al sitio normal -->
-    <div class="footer-space" data-secret-href="index-home.html" aria-hidden="true"></div>
+    <div class="footer-space" aria-hidden="true"></div>
     <div class="bar-footer">
-      <!-- Figma: bar-footer 2292:4491 — icons on a black block left, rights right -->
-      <div class="header-social">
-        <a href="https://www.instagram.com/miketopus" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/icons/instagram.svg" alt="Instagram" width="24" height="24"></a>
-        <a href="https://dribbble.com/miketopus"      class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Dribbble"><img src="assets/icons/dribbble.svg"   alt="Dribbble"  width="24" height="24"></a>
-        <a href="https://unsplash.com/es/@miketopus"  class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Unsplash"><img src="assets/icons/unsplash.svg"   alt="Unsplash"  width="24" height="24"></a>
-        <a href="https://figma.com/@miketopus"        class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Figma"><img src="assets/icons/figma.svg"         alt="Figma"     width="24" height="24"></a>
-      </div>
-
-      <p class="cs-rights">All Rights Reserved ©2026</p>
+      <span data-anim data-anim-delay="0">All Rights Reserved  ©2024</span>
+      <a href="wall-space.html" data-anim data-anim-delay="100">Wall Space Store</a>
     </div>
   </footer>
 
-  <script src="js/coming-soon.js" defer></script>
-  <script src="js/components/footer-space.js" data-footer-space defer></script>
 </body>
 </html>

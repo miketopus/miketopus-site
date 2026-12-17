@@ -53,7 +53,8 @@
 
   const PAGES = [
     { id: 'work',       href: 'work.html',       label: 'work',       desktopText: 'work'      },
-    { id: 'wall-space', href: 'wall-space.html',  label: 'wall space', desktopText: 'wall space' },
+    // off: true → no sale en el menú (salvo en su propia página). Wall space está en obra.
+    { id: 'wall-space', href: 'wall-space.html',  label: 'wall space', desktopText: 'wall space', off: true },
     { id: 'about',      href: 'about.html',       label: 'about',      desktopText: 'about'     },
   ];
 
@@ -90,11 +91,12 @@
       const page    = this.getAttribute('page') || '';
       const logo    = LOGOS[page] || LOGOS.default;
       const social  = SOCIAL[page] || SOCIAL.default;
+      const items   = PAGES.filter(p => !p.off || p.id === page);
       const btnLabel = { work: 'work', 'wall-space': 'wall space', about: 'about' }[page] || 'menu';
 
       this.innerHTML = `
         <header class="site-header">
-          <a href="index-home.html" class="header-logo" aria-label="miketopus home">
+          <a href="index.html" class="header-logo" aria-label="miketopus home">
             <img src="${logo}" alt="miketopus logo">
           </a>
 
@@ -105,7 +107,7 @@
           </button>
 
           <nav class="header-nav" aria-label="Main navigation">
-            ${PAGES.map(p => navItem(p, page)).join('')}
+            ${items.map(p => navItem(p, page)).join('')}
           </nav>
 
           <div class="header-social">${social}</div>
@@ -113,7 +115,7 @@
 
         <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
           <div class="mobile-menu-card">
-            ${PAGES.map(p => mobileItem(p, page)).join('')}
+            ${items.map(p => mobileItem(p, page)).join('')}
           </div>
         </div>`;
 

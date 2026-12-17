@@ -2,7 +2,7 @@
    Cada lote que entra junto en pantalla se escalona en orden del documento. */
 (function () {
   var SELECTOR = [
-    '.ab-meta-cell', '.ab-name-mike', '.ab-name-topus', '.ab-invader', '.ab-role',
+    '.ab-meta-cell', '.ab-name-word', '.ab-invader', '.ab-role',
     '.ab-mosaic-col > *',
     '.ab-statement .ab-label', '.ab-statement .ab-display', '.ab-paragraphs > *',
     '.ab-tattoo-img', '.ab-ws-logo', '.ab-tattoo-word', '.ab-tattoo-studio', '.ab-tattoo-soon', '.ab-ws-ring',
@@ -23,8 +23,9 @@
   var items = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
   items.forEach(function (el) { el.classList.add('ab-reveal'); });
 
-  if (!('IntersectionObserver' in window) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Con "reducir movimiento" (Windows: Efectos de animación apagados) la cascada
+  // sigue, pero solo como fundido: el CSS quita el desplazamiento y el blur.
+  if (!('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('is-in'); });
     return;
   }
@@ -74,7 +75,7 @@
    al bajar gira en un sentido y al subir regresa. */
 (function () {
   var ring = document.querySelector('.ab-ws-ring');
-  if (!ring || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!ring) return;   // gira en su sitio y solo con el scroll: se deja también con movimiento reducido
 
   var DEG_PER_PX = 0.12;   // grados por píxel de scroll
   var queued = false, visible = false;
@@ -103,6 +104,7 @@
    suma al `translate` de la entrada en cascada sin pisarlo. */
 (function () {
   var els = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  // El parallax sí se apaga con "reducir movimiento": es el efecto que más marea.
   if (!els.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var wide = window.matchMedia('(min-width: 901px)');   // apiladas en móvil: sin parallax
   var queued = false, pos = [];

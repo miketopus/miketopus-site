@@ -14,6 +14,7 @@ work-card    { display: contents; }
   --text-sub:   #646e8a;
   --text-link:  #835eed;
   --text-accent:#0084ff;
+  --text-orange: #ff5500;
   --radius-pill: 1000px;
   --radius-lg:   40px;
   --radius-sm:   24px;
@@ -156,7 +157,13 @@ button { cursor: pointer; border: none; background: none; }
 .section-hero {
   position: relative;
   padding: 122px 152px 48px;
-  overflow: hidden;
+  /* sin recorte vertical: el piso del gráfico puede bajar al hacer scroll */
+  overflow-x: clip;
+  overflow-y: visible;
+  z-index: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
 }
 
 .hero-blobs {
@@ -164,10 +171,13 @@ button { cursor: pointer; border: none; background: none; }
   top: 0;
   left: 0;
   right: 0;
-  height:100vh;
+  height: 100vh;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  /* el brillo se desvanece en vez de terminar en una línea */
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
 
 .hero-blob {
@@ -190,7 +200,7 @@ button { cursor: pointer; border: none; background: none; }
   top: -120px;
   left: -60px;
   border-radius: 60% 40% 70% 30% / 50% 60% 40% 70%;
-  animation: blob-drift-a 75s ease-in-out infinite, blob-morph-a 14s ease-in-out infinite;
+  animation: blob-drift-a 20s ease-in-out infinite, blob-morph-a 14s ease-in-out infinite;
 }
 
 .hero-blob--purple {
@@ -204,10 +214,10 @@ button { cursor: pointer; border: none; background: none; }
   );
   opacity: 0.7;
   filter: blur(400px);
-  top: -180px;
-  left: -150px;
+  top: -280px;
+  left: -280px;
   border-radius: 60% 40% 70% 30% / 50% 60% 40% 70%;
-  animation: blob-drift-a 75s ease-in-out infinite, blob-morph-a 14s ease-in-out infinite;
+  animation: blob-drift-a 20s ease-in-out infinite, blob-morph-a 14s ease-in-out infinite;
 }
 
 .hero-blob--blue {
@@ -221,25 +231,26 @@ button { cursor: pointer; border: none; background: none; }
   );
   opacity: 0.6;
   filter: blur(400px);
-  top: -160px;
-  right: -140px;
+  top: -260px;
+  right: -270px;
   border-radius: 40% 60% 30% 70% / 60% 40% 70% 30%;
-  animation: blob-drift-b 95s ease-in-out infinite, blob-morph-b 18s ease-in-out infinite;
+  animation: blob-drift-b 24s ease-in-out infinite, blob-morph-b 18s ease-in-out infinite;
 }
 
+/* cada brillo se queda en su esquina y solo flota un poco */
 @keyframes blob-drift-a {
   0%   { transform: translate(0, 0); }
-  25%  { transform: translate(52vw, 18vh); }
-  50%  { transform: translate(72vw, 30vh); }
-  75%  { transform: translate(12vw, 25vh); }
+  25%  { transform: translate(48px, 24px); }
+  50%  { transform: translate(24px, 56px); }
+  75%  { transform: translate(-24px, 28px); }
   100% { transform: translate(0, 0); }
 }
 
 @keyframes blob-drift-b {
   0%   { transform: translate(0, 0); }
-  30%  { transform: translate(-58vw, 14vh); }
-  58%  { transform: translate(-18vw, 28vh); }
-  80%  { transform: translate(-68vw, 20vh); }
+  30%  { transform: translate(-48px, 28px); }
+  58%  { transform: translate(-20px, 60px); }
+  80%  { transform: translate(28px, 24px); }
   100% { transform: translate(0, 0); }
 }
 
@@ -260,6 +271,10 @@ button { cursor: pointer; border: none; background: none; }
   100% { border-radius: 40% 60% 30% 70% / 60% 40% 70% 30%; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob { animation: none; }
+}
+
 /* Grain noise — scoped to each blob so the dark bg is unaffected */
 .hero-blob--purple::after,
 .hero-blob--blue::after {
@@ -275,7 +290,28 @@ button { cursor: pointer; border: none; background: none; }
   mix-blend-mode: overlay;
 }
 
-.hero-title { position: relative; z-index: 1; }
+.hero-title { position: relative; z-index: 1; flex: 0 1 605px; min-width: 0; }
+
+/* ─── Hero: escritorio pixel isométrico (Figma 2524:7782) ────── */
+.mk-desk {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 507px;
+  min-width: 0;
+  margin-top: 104px;
+  margin-left: auto;
+  display: flex;
+  justify-content: center;
+}
+.mk-desk-stage { position: relative; }
+.mk-desk-stage canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  will-change: transform, opacity;
+}
 
 .hero-line-wrap {
   overflow: hidden;
@@ -292,7 +328,7 @@ button { cursor: pointer; border: none; background: none; }
 
 .hero-title h1 {
   font-family: var(--font-head);
-  font-size: 256px;
+  font-size: 176px;
   line-height: 1;
   letter-spacing: -0.0625em;
   color: var(--text-strong);
@@ -307,8 +343,15 @@ button { cursor: pointer; border: none; background: none; }
   letter-spacing: -0.04em;
   color: rgba(255, 255, 255, 0.8);
   mix-blend-mode: plus-lighter;
-  max-width: 820px;
-  margin-top: 16px;
+  max-width: 605px;
+  margin-top: 24px;
+}
+
+/* Tablet: el gráfico baja debajo del texto */
+@media (max-width: 1100px) {
+  .section-hero { flex-direction: column; padding: 96px 48px 48px; }
+  .hero-title { flex: none; }
+  .mk-desk { flex: none; width: 100%; max-width: 507px; margin: 24px auto 0; }
 }
 
 [data-anim] {
@@ -325,6 +368,7 @@ button { cursor: pointer; border: none; background: none; }
 /* ─── Work Section ───────────────────────────────────────────── */
 .section-work {
   position: relative;
+  z-index: 1; /* queda encima del piso del gráfico del hero */
   overflow: hidden;
   padding: 190px 152px 130px;
 }
@@ -656,6 +700,8 @@ a.work-small-card:focus-visible {
   transition: opacity 0.15s;
 }
 .bar-footer a:hover { opacity: 0.75; }
+.bar-footer a.link-soundcloud { color: var(--text-orange); }
+.bar-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
 /* ═══════════════════════════════════════════════════════════════
    WALL SPACE PAGE
@@ -1695,7 +1741,7 @@ a.work-small-card:focus-visible {
     max-width: 366px;
     margin-top: -2px;
   }
-  .hero-title p br { display: none; }
+  .mk-desk { margin-top: 32px; }
 
   /* Work */
   .section-work { padding: 92px 24px 128px; }

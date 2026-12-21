@@ -60,6 +60,7 @@ button { cursor: pointer; border: none; background: none; }
   background: rgba(10, 11, 15, 0.9);
 }
 
+.header-logo { display: block; flex-shrink: 0; }
 .header-logo img {
   width: 64px;
   height: 64px;
@@ -296,10 +297,11 @@ button { cursor: pointer; border: none; background: none; }
 .mk-desk {
   position: relative;
   z-index: 1;
-  flex: 0 1 507px;
-  min-width: 0;
-  margin-top: 104px;
+  flex: 0 0 auto;
+  width: min(672px, 48vw);
+  margin-top: 72px;
   margin-left: auto;
+  margin-right: -64px;          /* se mete un poco en el margen derecho */
   display: flex;
   justify-content: center;
 }
@@ -351,7 +353,7 @@ button { cursor: pointer; border: none; background: none; }
 @media (max-width: 1100px) {
   .section-hero { flex-direction: column; padding: 96px 48px 48px; }
   .hero-title { flex: none; }
-  .mk-desk { flex: none; width: 100%; max-width: 507px; margin: 24px auto 0; }
+  .mk-desk { flex: none; width: 100%; max-width: 672px; margin: 24px auto 0; }
 }
 
 [data-anim] {
@@ -602,6 +604,15 @@ button { cursor: pointer; border: none; background: none; }
 .small-card:focus-visible .small-card-info {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Work en tablet: la tarjeta grande arriba, las pequeñas en dos columnas */
+@media (max-width: 1100px) {
+  .section-work { padding: 160px 48px 120px; }
+  .work-grid { flex-direction: column; align-items: stretch; }
+  .big-card { flex: none; width: 100%; height: 420px; }
+  .small-cards-grid { grid-template-columns: repeat(2, 1fr); width: 100%; }
+  .small-card { width: 100%; height: 240px; }
 }
 
 /* The whole card is the link (js/components/work-card.js) */
@@ -1338,7 +1349,10 @@ a.work-small-card:focus-visible {
   white-space: nowrap;
   border: none;
   cursor: pointer;
+  min-width: 0;
 }
+/* if the page name is long, it trims before the logo gets squeezed */
+.mobile-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mobile-btn-icon {
   width: 40px;
   height: 40px;
@@ -1426,7 +1440,7 @@ a.work-small-card:focus-visible {
 @media (max-width: 900px) {
   .site-header { padding: 0 24px; }
   .header-nav  { display: none; }
-  .header-mobile-btn { display: flex; }
+  .header-mobile-btn { display: flex; margin-right: auto; }
   .mobile-menu { display: block; }
 }
 
@@ -1715,6 +1729,20 @@ a.work-small-card:focus-visible {
   .header-social { gap: 0; }
   .social-icon { min-width: 36px; }
 }
+/* 360px and below: a smaller menu button so the logo keeps its size */
+@media (max-width: 360px) {
+  .header-logo img { width: 44px; height: 44px; }
+  .header-mobile-btn {
+    margin-left: 8px;
+    gap: 6px;
+    padding: 4px 4px 4px 12px;
+    font-size: 20px;
+    line-height: 20px;
+  }
+  .mobile-btn-icon { width: 32px; height: 32px; }
+  .social-icon { min-width: 34px; }
+  .single-hero-top .btn-pill { margin-left: 0; }
+}
 
 /* ─── Home: mobile (Figma home-mb 1259:3437) ─────────────────── */
 @media (max-width: 640px) {
@@ -1741,7 +1769,8 @@ a.work-small-card:focus-visible {
     max-width: 366px;
     margin-top: -2px;
   }
-  .mk-desk { margin-top: 32px; }
+  /* en el teléfono el gráfico usa todo el ancho de la pantalla */
+  .mk-desk { width: calc(100% + 48px); max-width: none; margin: 32px -24px 0; }
 
   /* Work */
   .section-work { padding: 92px 24px 128px; }
@@ -1775,5 +1804,7 @@ a.work-small-card:focus-visible {
     -webkit-backdrop-filter: none;
   }
   .big-card .hover-btn { opacity: 1; transform: none; bottom: 16px; left: 16px; }
-  .big-card .card-info { bottom: 23px; left: 16px; transform: translateX(96px); }
+  .big-card .card-info,
+  .big-card:hover .card-info { bottom: 23px; left: 16px; right: 112px; transform: translateX(96px); }
+  .big-card .card-info h3 { font-size: 26px; line-height: 28px; letter-spacing: -0.52px; }
 }

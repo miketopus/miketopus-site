@@ -587,7 +587,7 @@ a.ab-client:hover, a.ab-client:focus-visible { color: var(--text-accent); }   /*
   .ab-job-logo { width: 40px; height: 40px; }
   .ab-job-tag { align-self: flex-start; padding: 2px 10px; font-size: 12px; }
   .ab-job--current { padding: 16px; }
-  .ab-email { font-size: 10.4vw; }
+  .ab-email { font-size: 8vw; }
   .ab-socials a { flex-basis: 100%; margin-right: 0; border-left: 1px solid var(--ab-border); }
 }
 

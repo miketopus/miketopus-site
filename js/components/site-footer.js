@@ -15,7 +15,7 @@
         <footer class="site-footer">
           <div class="footer-space" aria-hidden="true"></div>
           <div class="bar-footer">
-            <span>All Rights Reserved  ©2024</span>
+            <span>All Rights Reserved  ©2024-2026</span>
             <a href="https://on.soundcloud.com/zjIPXXSSaNaWag25Ld" class="link-soundcloud" target="_blank" rel="noopener" aria-label="now playing: listen to my set on SoundCloud (opens in a new tab)">now playing <span aria-hidden="true">▶</span></a>
           </div>
         </footer>`;

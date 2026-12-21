@@ -1,9 +1,10 @@
 /* ═══════════════════════════════════════════════════════════
    miketopus · desk tile  (Figma: _pixel-isometric · 2524:7788)
    Ilustración pixel isométrica hecha con vóxeles en canvas.
-   Cada objeto es una capa: al cargar caen desde arriba con rebote,
+   Al cargar, el piso aparece baldosa por baldosa en fade y luego los objetos
+   caen desde arriba con rebote. Cada objeto es una capa,
    y con el scroll se van en tiempos distintos (parallax escalonado).
-   El piso se desintegra por los bordes y se rearma al subir.
+   El piso se desarma en baldosas completas por los cuatro bordes y se rearma al subir.
    Ajustes de movimiento: arreglo LAYERS (d = inicio, v = vertical, h = lateral).
    ═══════════════════════════════════════════════════════════ */
 (() => {
@@ -63,7 +64,8 @@ for(const k in MAT){
 // ---------- Mundo de vóxeles ----------
 let V = new Map();
 const key=(x,y,z)=>x+','+y+','+z;
-const set=(x,y,z,m,o)=>V.set(key(x,y,z),{x,y,z,m,o});
+let CT=-1;   // baldosa actual: los vóxeles del piso guardan a qué baldosa pertenecen
+const set=(x,y,z,m,o)=>V.set(key(x,y,z),{x,y,z,m,o,tl:CT});
 const get=(x,y,z)=>V.get(key(x,y,z));
 const has=(x,y,z)=>V.has(key(x,y,z));
 const del=(x,y,z)=>V.delete(key(x,y,z));
@@ -80,6 +82,7 @@ const OCTO = [
 const OCTO_BLINK = 'XXXXXXXX';
 
 // ---------- Construcción de la escena ----------
+const TILE=6, NTILE=9;   // retícula del piso: 9x9 baldosas de 6x6
 function build(t){
   V = new Map();
   const R = rng(7);
@@ -87,6 +90,7 @@ function build(t){
 
   // Base tipo tile
   for(let x=0;x<B;x++)for(let y=0;y<B;y++){
+    CT=Math.floor(x/TILE)*NTILE+Math.floor(y/TILE);
     for(let z=0;z<T;z++) set(x,y,z, z===0?'soilDk':'soil', 0);
     // brillo hacia el fondo-derecha (y bajo, x alto), como la referencia
     const g = Math.max(0, Math.min(1, (x/B)*0.55 + (1-y/B)*0.65 - 0.2));
@@ -94,6 +98,7 @@ function build(t){
     const grid = (x%6===0) || (y%6===0);
     set(x,y,T, (grid?'fg':'fl')+lv, 0);
   }
+  CT=-1;
   // ===== Mac clásico =====
   const mx=12,my=8,mz=T+1, mw=14, md=13, mh=20;
   box(mx,my,mz,mw,md,mh,'beige',1);
@@ -229,52 +234,60 @@ function build(t){
   // luz roja de autodisparador
   paint(ax+10,ay+3,az+4, (Math.floor(t/5)%2===0)?'rec':'recOff');
 
-  // ===== Piso desintegrándose en trozos de 2x2 =====
-  // Cada trozo puede: quedarse pegado (se suelta al hacer scroll), flotar abajo, o faltar (hueco).
-  const DR=rng(21);
-  const floorTop=(x,y)=>{ const g=Math.max(0,Math.min(1,(x/B)*0.55+(1-y/B)*0.65-0.2)); return 'fl'+Math.round(g*7); };
-  for(let cx=0;cx<B;cx+=2)for(let cy=0;cy<B;cy+=2){
-    const mx2=cx+1, my2=cy+1;
-    const e=Math.max(mx2,my2)/(B-1), corner=(mx2+my2)/(2*(B-1));
-    const edge=Math.max(0,(e-0.74)/0.26)*(0.6+0.4*corner);
-    if(edge<=0) continue;
-    const cells=[[cx,cy],[cx+1,cy],[cx,cy+1],[cx+1,cy+1]].filter(([x,y])=>x<B&&y<B);
+  // ===== Piso desintegrándose por baldosas completas =====
+  // Cada pedazo es una baldosa de la retícula (6x6). En la fila de afuera, por los
+  // cuatro lados, cada baldosa se suelta (queda separada hacia afuera, a la altura
+  // del piso), falta (hueco) o se queda. Las sueltas se van con el scroll.
+  const DR=rng(21), TS=TILE, NT=NTILE, C=(NT-1)/2;
+  const loose=[];
+  for(let tx=0;tx<NT;tx++)for(let ty=0;ty<NT;ty++){
+    const ring=Math.min(tx,ty,NT-1-tx,NT-1-ty);
+    if(ring>1) continue;
+    const cells=[];
+    for(let x=tx*TS;x<tx*TS+TS;x++)for(let y=ty*TS;y<ty*TS+TS;y++) cells.push([x,y]);
     if(cells.some(([x,y])=>has(x,y,T+1))) continue;     // no romper bajo objetos
-    const n=DR();
-    if(n < edge*edge*0.8){
-      const tops=cells.map(([x,y])=>get(x,y,T)?get(x,y,T).m:floorTop(x,y));
-      cells.forEach(([x,y])=>{ for(let z=0;z<=T;z++) del(x,y,z); });
-      const g=20+Math.floor(DR()*5), r=DR();
-      if(r<0.55){
-        // pegado: ocupa su hueco en reposo y se desprende con el scroll
-        cells.forEach(([x,y],i)=>{ set(x,y,T,tops[i],g); set(x,y,T-1,'soil',g); if(DR()<.5) set(x,y,T-2,'soil',g); });
-      } else if(r<0.8){
-        // flotante: bloque 2x2x2 que cae debajo del borde
-        const k=3+Math.floor(DR()*7*edge);
-        const ox=cx+Math.round(k*.4), oy=cy+Math.round(k*.4), oz=T-Math.round(k*1.8)-1;
-        const dm = DR()<.55 ? 'fg7' : 'debrisP';
-        for(let x=ox;x<ox+2;x++)for(let y=oy;y<oy+2;y++){
-          if(!has(x,y,oz)) set(x,y,oz,dm,g);
-          if(!has(x,y,oz-1)) set(x,y,oz-1,'soil',g);
-        }
-      } // si no: queda el hueco
-    } else if(n < edge*0.9){
-      cells.forEach(([x,y])=>{ del(x,y,0); if(DR()<.5) del(x,y,1); });   // erosión por debajo
+    // hacia dónde sale: lado más cercano (en las esquinas, en diagonal)
+    const ax=tx-C, ay=ty-C;
+    const dx=Math.abs(ax)>=Math.abs(ay)?Math.sign(ax):0, dy=Math.abs(ay)>=Math.abs(ax)?Math.sign(ay):0;
+    const r=DR(), far=DR();
+    const kind = ring===0 ? (r<0.55?'loose': r<0.72?'hole':'keep') : (r<0.1?'hole':'keep');
+    if(kind==='keep') continue;
+    const tops=cells.map(([x,y])=>get(x,y,T).m);
+    cells.forEach(([x,y])=>{ for(let z=0;z<=T;z++) del(x,y,z); });
+    if(kind==='loose'){
+      // se corre una o dos casillas completas (+1 de aire), así nunca se montan
+      const k=(TS+1)*(far<0.35?2:1);
+      loose.push({tile:tx*NT+ty, cells, tops, dx, dy, k, depth:(tx+dx*k/TS)+(ty+dy*k/TS), back:dx+dy<0});
     }
   }
+  // capas: las de atrás se dibujan antes del piso; las de adelante después,
+  // y las más cercanas encima, para que ninguna tape a la que tiene delante
+  const assign=(list,ids)=>{ list.sort((a,b)=>a.depth-b.depth); list.forEach((L,i)=>L.g=ids[Math.floor(i*ids.length/list.length)]); };
+  assign(loose.filter(L=>L.back),[25,26]);
+  assign(loose.filter(L=>!L.back),[20,21,22,23,24]);
+  for(const L of loose){
+    CT=L.tile;
+    L.cells.forEach(([x,y],i)=>{
+      const nx=x+L.dx*L.k, ny=y+L.dy*L.k;
+      set(nx,ny,T,L.tops[i],L.g);
+      for(let z=0;z<T;z++) set(nx,ny,z,z===0?'soilDk':'soil',L.g);
+    });
+  }
+  CT=-1;
 }
 
 // ---------- Capas (una por objeto) ----------
 // d = momento en que empieza a irse (0..1 del scroll), v = distancia vertical (px lógicos, negativo = sube), h = deriva horizontal
-// at = segundo en que la capa del piso entra al cargar; vin = desde qué tan abajo sube al armarse
 // Con el scroll el piso también se va hacia arriba (v negativo), después de los objetos.
 const LAYERS = [
-  { name:'piso',      ids:[0],  d:.45, v:-300, h:  0, at:.10, vin:140 },
-  { name:'trozos A',  ids:[20], d:.32, v:-340, h: 40, at:.30, vin:170 },
-  { name:'trozos B',  ids:[21], d:.38, v:-320, h:-30, at:.46, vin:210 },
-  { name:'trozos C',  ids:[22], d:.42, v:-360, h: 60, at:.54, vin:150 },
-  { name:'trozos D',  ids:[23], d:.35, v:-300, h: 10, at:.38, vin:240 },
-  { name:'trozos E',  ids:[24], d:.40, v:-330, h:-50, at:.62, vin:190 },
+  { name:'sueltas atrás 1', ids:[25], d:.40, v:-320, h:-30 },
+  { name:'sueltas atrás 2', ids:[26], d:.36, v:-340, h: 20 },
+  { name:'piso',      ids:[0],  d:.45, v:-300, h:  0 },
+  { name:'sueltas A', ids:[20], d:.32, v:-340, h: 40 },
+  { name:'sueltas B', ids:[21], d:.38, v:-320, h:-30 },
+  { name:'sueltas C', ids:[22], d:.42, v:-360, h: 60 },
+  { name:'sueltas D', ids:[23], d:.35, v:-300, h: 10 },
+  { name:'sueltas E', ids:[24], d:.40, v:-330, h:-50 },
   { name:'mac',       ids:[1],  d:.30, v:-380, h:0, obj:true },
   { name:'lata',      ids:[3],  d:.20, v:-360, h:0, obj:true },
   { name:'brocha',    ids:[9],  d:.10, v:-340, h:0, obj:true },
@@ -311,6 +324,20 @@ function computeBounds(){
 
 const OUT = pack(hex2rgb(OUTLINE));
 
+// Entrada del piso: cada baldosa aparece en fade, del centro hacia afuera con algo de azar.
+const FADE=0.35;
+const APPEAR=(()=>{ const R=rng(5), c=(NTILE-1)/2, a=[];
+  for(let tx=0;tx<NTILE;tx++)for(let ty=0;ty<NTILE;ty++){
+    const d=Math.max(Math.abs(tx-c),Math.abs(ty-c))/c;           // 0 centro, 1 borde
+    a[tx*NTILE+ty]=0.1+d*0.7+R()*0.35;
+  } return a; })();
+const FLOOR_DONE=0.1+0.7+0.35+FADE;   // cuando ya apareció todo el piso
+function tileAlpha(tl){
+  if(tl<0||REDUCED) return 1;
+  const s=(performance.now()-t0)/1000;
+  return Math.max(0,Math.min(1,(s-APPEAR[tl])/FADE));
+}
+
 function render(t){
   build(t);
   const N=W*H;
@@ -319,11 +346,13 @@ function render(t){
   buckets.forEach((list,L)=>{
     const same=(x,y,z)=>{ const w=V.get(key(x,y,z)); return !!w && (layerOf[w.o]??0)===L; };
     const col=new Uint32Array(N);
-    const vis=list.filter(v=>!(same(v.x+1,v.y,v.z)&&same(v.x,v.y+1,v.z)&&same(v.x,v.y,v.z+1)));
+    const vis=list.filter(v=>!(same(v.x+1,v.y,v.z)&&same(v.x,v.y+1,v.z)&&same(v.x,v.y,v.z+1)) && tileAlpha(v.tl)>0);
     vis.sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z) || a.z-b.z);
     const put=(px,py,c)=>{ if(px<0||py<0||px>=W||py>=H) return; col[py*W+px]=c; };
     for(const v of vis){
-      const s=SH[v.m];
+      const a=tileAlpha(v.tl);
+      const s0=SH[v.m], A=Math.round(a*255)<<24>>>0, f=c=>((c&0xFFFFFF)|A)>>>0;
+      const s= a>=1 ? s0 : {top:f(s0.top),left:f(s0.left),right:f(s0.right),rim:f(s0.rim)};
       const sx=OX+(v.x-v.y)*2, sy=OY+(v.x+v.y)-v.z*2;
       for(let dx=0;dx<4;dx++){ put(sx+dx,sy,s.top); put(sx+dx,sy+1,s.top); }
       for(let dy=2;dy<4;dy++){ put(sx,sy+dy,s.left); put(sx+1,sy+dy,s.left); put(sx+2,sy+dy,s.right); put(sx+3,sy+dy,s.right); }
@@ -336,7 +365,8 @@ function render(t){
     const out=new Uint32Array(col);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const i=y*W+x; if(col[i]) continue;
-      if((x>0&&col[i-1])||(x<W-1&&col[i+1])||(y>0&&col[i-W])||(y<H-1&&col[i+W])) out[i]=OUT;
+      const n=(x>0&&col[i-1])||(x<W-1&&col[i+1])||(y>0&&col[i-W])||(y<H-1&&col[i+W]);
+      if(n) out[i]=((OUT&0xFFFFFF)|(n&0xFF000000))>>>0;   // el contorno sigue el fade
     }
     ctxs[L].putImageData(new ImageData(new Uint8ClampedArray(out.buffer),W,H),0,0);
   });
@@ -352,12 +382,11 @@ function bounce(x){ const n=7.5625,d=2.75;
   if(x<2.5/d) return n*(x-=2.25/d)*x+.9375; return n*(x-=2.625/d)*x+.984375; }
 // Entrada al cargar: primero el piso se arma subiendo por capas,
 // luego los objetos caen encima con rebote.
-const OBJ_DELAY = 0.75;
+const OBJ_DELAY = FLOOR_DONE - 0.15;
 function introK(L){
+  if(!L.obj) return 0;                      // el piso no se mueve: entra con fade por baldosa
   const s=(performance.now()-t0)/1000;
-  const t = L.obj
-    ? s - OBJ_DELAY - (0.35 - L.d)*1.4      // objetos, escalonados
-    : s - L.at;                             // piso y trozos
+  const t = s - OBJ_DELAY - (0.35 - L.d)*1.4;   // objetos, escalonados
   return 1-bounce(Math.min(1,Math.max(0,t/0.8)));
 }
 function onScroll(){
@@ -368,9 +397,7 @@ function onScroll(){
   LAYERS.forEach((L,i)=>{
     const ki=introK(L), ks=ease(Math.min(1,Math.max(0,(p-L.d)/(1-L.d)*1.6)));
     const k=Math.max(ki,ks);
-    // el piso entra desde abajo (vin) pero se va hacia arriba (v)
-    const vy = (ki>ks && L.vin) ? L.vin : L.v;
-    const dy=vy*k*SCALE, dx=L.h*k*SCALE;
+    const dy=L.v*k*SCALE, dx=L.h*k*SCALE;
     canv[i].style.transform=`translate(${dx}px,${dy}px)`;
     canv[i].style.opacity = String(1 - Math.max(0,(k-.8)/.2));
   });
@@ -378,10 +405,12 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});
 
 // ---------- Escala según el ancho del contenedor ----------
-// Escala entera para pixeles nítidos; si no cabe ni a 2x, usa la fracción exacta.
+// Escala que da pixeles enteros en la pantalla (en retina 2x también sirve
+// la media escala), así el gráfico usa casi todo el ancho sin verse borroso.
 function fit(){
-  const raw=root.clientWidth/W;
-  SCALE = raw>=2 ? Math.floor(raw) : raw;
+  const raw=root.clientWidth/W, dpr=devicePixelRatio||1;
+  // si no llega a 2x (teléfono en pantalla normal), usa la fracción exacta
+  SCALE = raw*dpr<2 ? raw : Math.floor(raw*dpr+0.1)/dpr;
   const w=Math.round(W*SCALE), h=Math.round(H*SCALE);
   stage.style.width=w+'px'; stage.style.height=h+'px';
   canv.forEach(c=>{ c.style.width=w+'px'; c.style.height=h+'px'; });
@@ -394,7 +423,8 @@ new ResizeObserver(fit).observe(root);
 let tick=0, last=0, onScreen=true;
 new IntersectionObserver(([e])=>{ onScreen=e.isIntersecting; }).observe(root);
 function loop(ts){
-  if(onScreen && ts-last>90){ last=ts; tick++; render(tick); }
+  const intro = ts-t0 < FLOOR_DONE*1000+100;
+  if(onScreen && (ts-last>90 || (intro && ts-last>33))){ if(ts-last>90) tick++; last=ts; render(tick); }
   if(ts-t0<4000) onScroll();
   requestAnimationFrame(loop);
 }
